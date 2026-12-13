@@ -1,0 +1,4374 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmprendePDF — Aprendé un oficio y vendé desde tu casa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Librería jsPDF para generación de archivos PDF reales y auténticos -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES DE DISEÑO Y TEMAS (CLARO / OSCURO)
+       ========================================================================== */
+    :root {
+      --primary: #FF6B00;
+      --primary-hover: #e55e00;
+      --primary-soft: #fff2e8;
+      --primary-grad: linear-gradient(135deg, #fff1e6 0%, #ffd9bd 100%);
+      --black: #111111;
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-alt: #F5F5F5;
+      --text: #111111;
+      --text-muted: #5c5c5c;
+      --border: #e6e6e6;
+      --whatsapp: #25D366;
+      --whatsapp-hover: #1ebe5b;
+      --danger: #E53935;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --shadow-sm: 0 2px 8px rgba(17, 17, 17, 0.06);
+      --shadow-md: 0 8px 24px rgba(17, 17, 17, 0.09);
+      --shadow-lg: 0 18px 40px rgba(17, 17, 17, 0.16);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: all 0.24s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    body.dark-mode {
+      --bg: #0f0f11;
+      --surface: #18181c;
+      --surface-alt: #222228;
+      --text: #f4f4f6;
+      --text-muted: #a1a1aa;
+      --border: #2e2e36;
+      --primary-soft: rgba(255, 107, 0, 0.14);
+      --primary-grad: linear-gradient(135deg, #271a12 0%, #3d2110 100%);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       2. HEADER FIJO SUPERIOR
+       ========================================================================== */
+    header.main-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 0;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pdf-badge-icon {
+      width: 40px;
+      height: 44px;
+      background: var(--primary);
+      color: #FFFFFF;
+      border-radius: 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      position: relative;
+      box-shadow: 0 4px 10px rgba(255, 107, 0, 0.32);
+      flex-shrink: 0;
+    }
+
+    .pdf-badge-icon::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 10px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.38);
+      border-bottom-left-radius: 4px;
+    }
+
+    .brand-text {
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    .brand-text span {
+      color: var(--primary);
+    }
+
+    .header-search {
+      flex: 1;
+      max-width: 440px;
+      position: relative;
+      min-width: 200px;
+    }
+
+    .header-search input {
+      width: 100%;
+      padding: 11px 16px 11px 42px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .header-search input:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.14);
+    }
+
+    .header-search .search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(255, 107, 0, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-white {
+      background: #FFFFFF;
+      color: #111111;
+      border: 1.5px solid #e2e2e2;
+    }
+
+    .btn-white:hover {
+      background: #f9f9f9;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(37, 211, 102, 0.32);
+    }
+
+    .btn-whatsapp:hover {
+      background: var(--whatsapp-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+
+    .btn-lg {
+      padding: 15px 28px;
+      font-size: 1.05rem;
+      border-radius: 14px;
+    }
+
+    .btn-icon-round {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 1.05rem;
+    }
+
+    .btn-icon-round:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-admin-gear {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-admin-gear:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       3. HERO Y ESTADÍSTICAS
+       ========================================================================== */
+    .hero-section {
+      padding: 28px 0 18px;
+    }
+
+    .hero-banner {
+      background: var(--primary-grad);
+      border-radius: 24px;
+      padding: 46px 40px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 28px;
+      align-items: center;
+      border: 1px solid rgba(255, 107, 0, 0.18);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 107, 0, 0.14);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero-banner h1 {
+      font-size: clamp(1.85rem, 3.8vw, 2.85rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.8px;
+      margin-bottom: 14px;
+    }
+
+    .hero-banner p {
+      font-size: 1.12rem;
+      color: var(--text-muted);
+      margin-bottom: 26px;
+      max-width: 560px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-card-preview {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+    }
+
+    .hero-card-preview .mini-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--success);
+      background: var(--success-soft);
+      padding: 4px 10px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .stat-card span {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       4. FILTROS Y GRILLA DE CURSOS
+       ========================================================================== */
+    .section-block {
+      padding: 36px 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .category-pills {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 24px;
+      scrollbar-width: thin;
+    }
+
+    .cat-pill {
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+
+    .cat-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .cat-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(255, 107, 0, 0.25);
+    }
+
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 24px;
+    }
+
+    .course-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .course-card.featured-card {
+      border: 2px solid var(--primary);
+      box-shadow: 0 10px 28px rgba(255, 107, 0, 0.16);
+    }
+
+    .course-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(255, 107, 0, 0.65);
+    }
+
+    .course-thumb {
+      position: relative;
+      height: 175px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .course-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .course-card:hover .course-thumb img {
+      transform: scale(1.04);
+    }
+
+    .badge-rubro {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(17, 17, 17, 0.85);
+      color: #FFFFFF;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 7px;
+      letter-spacing: 0.4px;
+    }
+
+    .badge-bestseller {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 7px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .badge-featured-top {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      background: linear-gradient(90deg, #FF6B00, #ff9100);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 11px;
+      border-radius: 7px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .course-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .course-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .course-short-desc {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .course-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rating-stars {
+      color: #f59e0b;
+      font-weight: 700;
+    }
+
+    .progress-mini-wrap {
+      margin-bottom: 12px;
+    }
+
+    .progress-mini-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 4px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .course-pricing {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .price-free-tag {
+      background: var(--success-soft);
+      color: var(--success);
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 7px;
+    }
+
+    .price-weekly {
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .price-weekly small {
+      font-weight: 500;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       5. CÓMO FUNCIONA, TESTIMONIOS Y FAQ
+       ========================================================================== */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin-bottom: 16px;
+    }
+
+    .step-card h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .step-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .testimonial-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .testimonial-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .testimonial-user img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .faq-question {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 18px 20px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .faq-answer {
+      padding: 0 20px 18px;
+      color: var(--text-muted);
+      font-size: 0.93rem;
+      display: none;
+    }
+
+    .faq-item.open .faq-answer {
+      display: block;
+    }
+
+    /* ==========================================================================
+       6. VISTA INTERNA DEL CURSO
+       ========================================================================== */
+    .course-detail-view {
+      padding: 28px 0 60px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+
+    .course-hero-detail {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 28px;
+    }
+
+    .course-cover-large {
+      width: 100%;
+      height: 310px;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+
+    .learn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .learn-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .learn-item span.check {
+      color: var(--success);
+      font-weight: 900;
+    }
+
+    .includes-box {
+      background: var(--surface-alt);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .includes-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      list-style: none;
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+
+    .instructor-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-top: 16px;
+    }
+
+    .instructor-box img {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .progress-panel {
+      background: var(--surface);
+      border: 1.5px solid var(--primary);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      padding: 12px 20px;
+      background: transparent;
+      border: none;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .week-group-header {
+      background: var(--surface-alt);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      margin: 22px 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chapter-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 18px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      transition: var(--transition);
+    }
+
+    .chapter-row.unlocked {
+      border-left: 5px solid var(--success);
+    }
+
+    .chapter-row.locked {
+      opacity: 0.88;
+      background: var(--surface-alt);
+    }
+
+    .chapter-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .chapter-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chapter-meta-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .status-free, .status-unlocked {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-locked {
+      background: #e5e7eb;
+      color: #4b5563;
+    }
+
+    .chapter-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       7. MODALES (DESBLOQUEO, LECTOR PDF, MIS CURSOS, CERTIFICADO, ADMIN)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 500px;
+      padding: 28px;
+      position: relative;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: slideUp 0.24s ease;
+    }
+
+    .modal-box.modal-lg {
+      max-width: 780px;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    .alert-error {
+      background: rgba(229, 57, 53, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(229, 57, 53, 0.3);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .alert-success {
+      background: var(--success-soft);
+      color: var(--success);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .pdf-reader-sheet {
+      background: #fffdf9;
+      color: #1a1a1a;
+      border: 1px solid #e2ddd5;
+      border-radius: 12px;
+      padding: 28px;
+      margin: 16px 0;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.03);
+    }
+
+    .certificate-canvas {
+      border: 8px double var(--primary);
+      background: linear-gradient(135deg, #ffffff 0%, #fff7f0 100%);
+      color: #111111;
+      padding: 36px 26px;
+      border-radius: 16px;
+      text-align: center;
+      margin: 14px 0;
+    }
+
+    /* ==========================================================================
+       8. PANEL DE ADMINISTRADOR (SIDEBAR NEGRO + VISTAS)
+       ========================================================================== */
+    .admin-wrapper {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: calc(100vh - 68px);
+      background: var(--bg);
+    }
+
+    .admin-sidebar {
+      background: #111111;
+      color: #FFFFFF;
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .admin-sidebar-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #9ca3af;
+      padding: 0 12px 12px;
+      border-bottom: 1px solid #262626;
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    .admin-nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #d1d5db;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .admin-nav-btn:hover {
+      background: #1f1f23;
+      color: #FFFFFF;
+    }
+
+    .admin-nav-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .admin-content {
+      padding: 28px;
+      overflow-x: auto;
+    }
+
+    .admin-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-card strong {
+      display: block;
+      font-size: 1.75rem;
+      font-weight: 900;
+      margin-top: 6px;
+      color: var(--text);
+    }
+
+    .admin-panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      height: 180px;
+      padding-top: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-fill {
+      width: 100%;
+      max-width: 44px;
+      background: var(--primary);
+      border-radius: 8px 8px 0 0;
+      transition: height 0.4s ease;
+      position: relative;
+    }
+
+    .bar-val {
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .bar-lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    table.admin-table th, table.admin-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    table.admin-table th {
+      background: var(--surface-alt);
+      font-weight: 800;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .generated-key-box {
+      background: var(--primary-soft);
+      border: 2px dashed var(--primary);
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      margin: 18px 0;
+    }
+
+    .generated-key-code {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--primary);
+      margin: 8px 0 14px;
+    }
+
+    /* ==========================================================================
+       9. FOOTER, FLOATING WHATSAPP, TOASTS & MANTENIMIENTO
+       ========================================================================== */
+    footer.main-footer {
+      margin-top: auto;
+      background: #111111;
+      color: #e5e7eb;
+      text-align: center;
+      padding: 24px 16px;
+      font-size: 0.9rem;
+    }
+
+    footer.main-footer a {
+      color: var(--whatsapp);
+      font-weight: 700;
+    }
+
+    .floating-wa {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--whatsapp);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      box-shadow: 0 8px 24px rgba(37, 211, 102, 0.45);
+      z-index: 1000;
+      transition: var(--transition);
+    }
+
+    .floating-wa:hover {
+      transform: scale(1.08);
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 84px;
+      right: 20px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: #111111;
+      color: #FFFFFF;
+      padding: 14px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-lg);
+      border-left: 5px solid var(--primary);
+      animation: slideUp 0.22s ease;
+    }
+
+    .toast.success { border-left-color: var(--success); }
+    .toast.danger { border-left-color: var(--danger); }
+
+    .maintenance-screen {
+      position: fixed;
+      inset: 0;
+      background: #111111;
+      color: #FFFFFF;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE MOBILE
+       ========================================================================== */
+    @media (max-width: 920px) {
+      .hero-banner, .course-hero-detail {
+        grid-template-columns: 1fr;
+      }
+      .stats-bar, .admin-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .steps-grid, .testimonials-grid {
+        grid-template-columns: 1fr;
+      }
+      .admin-wrapper {
+        grid-template-columns: 1fr;
+      }
+      .admin-sidebar {
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 12px;
+      }
+      .admin-sidebar-title {
+        display: none;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .hero-banner {
+        padding: 28px 20px;
+      }
+      .learn-grid, .includes-list {
+        grid-template-columns: 1fr;
+      }
+      .header-search {
+        order: 3;
+        max-width: 100%;
+        flex-basis: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Pantalla de Mantenimiento (si se activa en Admin) -->
+  <div id="maintenanceOverlay" class="maintenance-screen hidden">
+    <div class="pdf-badge-icon" style="width:64px;height:70px;font-size:16px;margin-bottom:16px;">PDF</div>
+    <h1 style="font-size:2rem;margin-bottom:10px;">Estamos mejorando EmprendePDF</h1>
+    <p style="color:#a1a1aa;max-width:440px;margin-bottom:24px;">Volvemos en unos minutos con nuevos cursos prácticos en PDF. Si necesitás tu clave ahora, escribinos por WhatsApp.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+      <a id="maintWaBtn" href="#" target="_blank" class="btn btn-whatsapp">Contactar por WhatsApp</a>
+      <button onclick="openAdminLogin()" class="btn btn-outline" style="color:#fff;border-color:#444;">⚙️ Acceso Admin</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       HEADER FIJO SUPERIOR
+       ======================================================================== -->
+  <header class="main-header">
+    <div class="container header-inner">
+      <div class="brand-logo" onclick="goHome()">
+        <div class="pdf-badge-icon">PDF</div>
+        <div class="brand-text">Emprende<span>PDF</span></div>
+      </div>
+
+      <div class="header-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="globalSearchInput" placeholder="Buscar ventas online, carpintería, peluquería, inglés, 3D..." oninput="handleSearch(this.value)">
+      </div>
+
+      <div class="header-actions">
+        <button class="btn-icon-round" id="themeToggleBtn" title="Cambiar modo oscuro/claro" onclick="toggleDarkMode()">🌙</button>
+        <button class="btn btn-primary btn-sm" onclick="openMyCoursesModal()">📚 Mis Cursos</button>
+        <button class="btn-admin-gear" onclick="openAdminLogin()" title="Panel de Administrador">⚙️ Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       VISTA 1: PÁGINA PRINCIPAL (HOME)
+       ======================================================================== -->
+  <main id="homeView">
+    <!-- Hero -->
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-banner">
+          <div>
+            <div class="hero-pill">📄 Metodología 100% práctica • 16 Cursos de Alta Salida Laboral</div>
+            <h1>Aprendé un oficio y vendé desde tu casa</h1>
+            <p>Cursos completos en PDF. 30 capítulos, 1 por día. Empezá gratis hoy.</p>
+            <div class="hero-buttons">
+              <a href="#catalogoCursos" class="btn btn-primary btn-lg">Explorar los 16 cursos</a>
+              <a href="#comoFunciona" class="btn btn-white btn-lg">Cómo funciona</a>
+            </div>
+          </div>
+
+          <div class="hero-card-preview">
+            <span class="mini-tag">⭐ CURSO ESTRELLA • CAPÍTULO 1 GRATIS</span>
+            <h3 style="font-size:1.15rem;font-weight:800;margin-bottom:6px;">Ventas Online + 15 Oficios Rentables</h3>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">Descargá los PDFs reales en tu celular o PC, aplicá cada paso con lista de materiales y empezá a facturar desde tu casa.</p>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--border);font-size:0.85rem;">
+              <span><strong>30 Capítulos</strong> por curso</span>
+              <span style="color:var(--primary);font-weight:800;">$5 USD / semana</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Estadísticas -->
+        <div class="stats-bar">
+          <div class="stat-card">
+            <strong>+2.500</strong>
+            <span>alumnos activos</span>
+          </div>
+          <div class="stat-card">
+            <strong>16 Cursos</strong>
+            <span>completos en PDF</span>
+          </div>
+          <div class="stat-card">
+            <strong>+40.000</strong>
+            <span>PDFs descargados</span>
+          </div>
+          <div class="stat-card">
+            <strong>4.9/5 ⭐</strong>
+            <span>valoración real</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catálogo: Cursos por rubro -->
+    <section id="catalogoCursos" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Cursos completos por rubro</h2>
+            <p>Elegí tu especialidad, descargá el Capítulo 1 gratis en PDF y avanzá semana a semana a tu ritmo.</p>
+          </div>
+          <div id="courseCounterLabel" style="font-size:0.88rem;font-weight:700;color:var(--text-muted);"></div>
+        </div>
+
+        <!-- Filtros por rubro -->
+        <div class="category-pills" id="categoryPills"></div>
+
+        <!-- Grilla de cursos -->
+        <div class="courses-grid" id="coursesGrid"></div>
+      </div>
+    </section>
+
+    <!-- Cómo funciona -->
+    <section id="comoFunciona" class="section-block" style="background:var(--surface-alt);">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Cómo funciona EmprendePDF</h2>
+            <p>Sin mensualidades eternas ni plataformas complicadas. Pagás solo la semana que cursás.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-icon">1️⃣</div>
+            <h3>1. Elegí tu curso y leé el Capítulo 1 gratis</h3>
+            <p>Explorá cualquiera de nuestros 16 cursos y descargá al instante el primer capítulo completo en PDF sin pagar ni registrarte.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-icon">2️⃣</div>
+            <h3>2. Pagá <span class="dynamic-price">$5</span> por semana por WhatsApp</h3>
+            <p>Cuando quieras seguir con los siguientes 7 capítulos, abonás por Mercado Pago, Transferencia o PayPal y enviás el comprobante.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-icon">3️⃣</div>
+            <h3>3. Ingresá tu clave y desbloqueá la semana</h3>
+            <p>Recibís tu palabra clave única al instante, la ingresás en el capítulo bloqueado y desbloqueás toda la semana.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonios -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>Historias de alumnos que ya están vendiendo</h2>
+            <p>Emprendedores reales que empezaron desde cero con nuestras guías en PDF.</p>
+          </div>
+        </div>
+
+        <div class="testimonials-grid">
+          <div class="testimonial-card">
+            <div class="testimonial-user">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Martín Gómez">
+              <div>
+                <strong>Martín Gómez</strong>
+                <div style="font-size:0.8rem;color:var(--primary);font-weight:700;">Ventas Online</div>
+              </div>
+            </div>
+            <p style="font-size:0.92rem;color:var(--text-muted);">"Apliqué los embudos de WhatsApp Business y los guiones de cierre del Capítulo 6 y tripliqué mis pedidos en menos de 15 días."</p>
+          </div>
+
+          <div class="testimonial-card">
+            <div class="testimonial-user">
+              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80" alt="Valeria Sosa">
+              <div>
+                <strong>Valeria Sosa</strong>
+                <div style="font-size:0.8rem;color:var(--primary);font-weight:700;">Sublimación y Estampado</div>
+              </div>
+            </div>
+            <p style="font-size:0.92rem;color:var(--text-muted);">"Empecé estampando tazas y remeras para egresados y comercios del barrio. Los tiempos y temperaturas del PDF son exactos."</p>
+          </div>
+
+          <div class="testimonial-card">
+            <div class="testimonial-user">
+              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80" alt="Lucas Pereyra">
+              <div>
+                <strong>Lucas Pereyra</strong>
+                <div style="font-size:0.8rem;color:var(--primary);font-weight:700;">Diseño e Impresión en 3D</div>
+              </div>
+            </div>
+            <p style="font-size:0.92rem;color:var(--text-muted);">"No sabía nada de laminadores ni filamentos. Hoy vendo mates, llaveros personalizados y repuestos impresos en 3D por Instagram."</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preguntas Frecuentes -->
+    <section class="section-block" style="background:var(--surface-alt);">
+      <div class="container">
+        <div class="section-header" style="justify-content:center;text-align:center;">
+          <div>
+            <h2>Preguntas Frecuentes</h2>
+            <p>Todo lo que necesitás saber antes de descargar tu primer PDF.</p>
+          </div>
+        </div>
+
+        <div class="faq-list" id="faqList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       VISTA 2: PÁGINA INTERNA DE CADA CURSO
+       ======================================================================== -->
+  <section id="courseDetailView" class="course-detail-view hidden">
+    <div class="container" id="courseDetailContainer"></div>
+  </section>
+
+  <!-- ========================================================================
+       VISTA 3: PANEL DE ADMINISTRADOR (ENGRANAJE)
+       ======================================================================== -->
+  <section id="adminView" class="admin-wrapper hidden">
+    <aside class="admin-sidebar">
+      <div class="admin-sidebar-title">⚙️ PANEL ADMINISTRADOR</div>
+      <button class="admin-nav-btn active" data-tab="dashboard" onclick="switchAdminTab('dashboard')">⚙️ Dashboard</button>
+      <button class="admin-nav-btn" data-tab="cursos" onclick="switchAdminTab('cursos')">⚙️ Cursos</button>
+      <button class="admin-nav-btn" data-tab="usuarios" onclick="switchAdminTab('usuarios')">⚙️ Usuarios</button>
+      <button class="admin-nav-btn" data-tab="ventas" onclick="switchAdminTab('ventas')">⚙️ Ventas</button>
+      <button class="admin-nav-btn" data-tab="claves" onclick="switchAdminTab('claves')">⚙️ Generar Claves</button>
+      <button class="admin-nav-btn" data-tab="cupones" onclick="switchAdminTab('cupones')">⚙️ Cupones</button>
+      <button class="admin-nav-btn" data-tab="config" onclick="switchAdminTab('config')">⚙️ Configuración</button>
+      <button class="admin-nav-btn" style="color:#f87171;margin-top:auto;" onclick="logoutAdmin()">⚙️ Cerrar sesión</button>
+    </aside>
+
+    <div class="admin-content" id="adminMainContent"></div>
+  </section>
+
+  <!-- ========================================================================
+       MODALES INTERACTIVOS
+       ======================================================================== -->
+  <!-- 1. Modal de Desbloqueo Semanal -->
+  <div id="unlockModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeModal('unlockModal')">✕</button>
+      <h2 style="font-size:1.45rem;font-weight:900;margin-bottom:8px;">🔒 Capítulo Bloqueado</h2>
+      <p id="unlockModalDesc" style="color:var(--text-muted);font-size:0.95rem;margin-bottom:18px;"></p>
+
+      <a id="unlockWaBtn" href="#" target="_blank" class="btn btn-whatsapp btn-lg" style="width:100%;margin-bottom:12px;">
+        📲 Enviar comprobante por WhatsApp
+      </a>
+
+      <p style="font-size:0.8rem;color:var(--text-muted);text-align:center;margin-bottom:18px;">
+        Pagá por <strong>Mercado Pago</strong>, <strong>Transferencia</strong> o <strong>PayPal</strong>. Después te doy tu clave única.
+      </p>
+
+      <div style="border-top:1px solid var(--border);padding-top:16px;">
+        <div class="form-group">
+          <label for="unlockKeyInput">Ingresá tu palabra clave</label>
+          <input type="text" id="unlockKeyInput" class="form-control" placeholder="Ej: VENT-7X9K2" style="text-transform:uppercase;font-weight:800;letter-spacing:1px;">
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="submitUnlockKey()">Desbloquear</button>
+        <div id="unlockFeedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Modal Lector de Capítulo PDF -->
+  <div id="readerModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <button class="modal-close" onclick="closeModal('readerModal')">✕</button>
+      <div id="readerModalContent"></div>
+    </div>
+  </div>
+
+  <!-- 3. Modal Mis Cursos -->
+  <div id="myCoursesModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <button class="modal-close" onclick="closeModal('myCoursesModal')">✕</button>
+      <h2 style="font-size:1.4rem;font-weight:900;margin-bottom:6px;">📚 Mis Cursos y Progreso</h2>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:18px;">Tu avance y semanas desbloqueadas se guardan automáticamente en este dispositivo.</p>
+      <div id="myCoursesList"></div>
+    </div>
+  </div>
+
+  <!-- 4. Modal Certificado Final -->
+  <div id="certificateModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <button class="modal-close" onclick="closeModal('certificateModal')">✕</button>
+      <h2 style="font-size:1.35rem;font-weight:900;margin-bottom:6px;" id="certCongratsTitle"></h2>
+      <div class="form-group" style="margin-top:12px;">
+        <label>Ingresá tu nombre completo para el certificado:</label>
+        <input type="text" id="certStudentName" class="form-control" placeholder="Tu Nombre y Apellido" oninput="updateCertificatePreview()">
+      </div>
+      <div class="certificate-canvas" id="certificatePreviewBox"></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-lg" style="flex:1;min-width:220px;" onclick="downloadSimulatedCertificate(false)">⬇️ Descargar Certificado en PDF</button>
+        <button class="btn btn-outline btn-lg" style="flex:1;min-width:200px;" onclick="downloadSimulatedCertificate(true)">🖨️ Abrir / Imprimir PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Modal Login Admin -->
+  <div id="adminLoginModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:400px;">
+      <button class="modal-close" onclick="closeModal('adminLoginModal')">✕</button>
+      <h2 style="font-size:1.35rem;font-weight:900;margin-bottom:8px;">⚙️ Acceso Administrador</h2>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:16px;">Ingresá la clave maestra para gestionar cursos, ventas y generar claves semanales.</p>
+      <div class="form-group">
+        <label>Clave de acceso</label>
+        <input type="password" id="adminPassInput" class="form-control" placeholder="••••••••" onkeydown="if(event.key==='Enter') verifyAdminLogin()">
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="verifyAdminLogin()">Ingresar al Panel</button>
+      <div id="adminLoginError"></div>
+    </div>
+  </div>
+
+  <!-- 6. Modal Editar/Agregar Curso o Capítulos (Admin) -->
+  <div id="adminCourseModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <button class="modal-close" onclick="closeModal('adminCourseModal')">✕</button>
+      <div id="adminCourseModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Botón flotante WhatsApp -->
+  <a id="floatingWaBtn" href="https://wa.me/5492983389710" target="_blank" class="floating-wa" title="Soporte por WhatsApp">💬</a>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <div class="container">
+      © 2026 EmprendePDF • Todos los cursos en PDF • Soporte por <a id="footerWaLink" href="https://wa.me/5492983389710" target="_blank">WhatsApp</a>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       JAVASCRIPT COMPLETO DE LA PLATAFORMA EMPRENDEPDF
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       A. CATÁLOGO COMPLETO DE 16 CURSOS CON SUS 30 CAPÍTULOS ESPECÍFICOS
+       ======================================================================== */
+    const STORAGE_KEY = 'emprendepdf_state_v2';
+
+    const DEFAULT_CATEGORIES = [
+      'Todos',
+      'Marketing y Ventas',
+      'Oficios y Taller',
+      'Belleza y Estética',
+      'Artesanías y Diseño',
+      'Gastronomía',
+      'Tecnología y Digital',
+      'Idiomas'
+    ];
+
+    function buildChaptersFromList(titlesArray) {
+      return titlesArray.map((title, idx) => ({
+        number: idx + 1,
+        title: title,
+        duration: `${15 + (idx % 4) * 5} min`,
+        pages: 9 + (idx % 6)
+      }));
+    }
+
+    const INITIAL_COURSES = [
+      // 1. VENTAS ONLINE (DESTACADO Y MÁS VENDIDO)
+      {
+        id: 'ventas-online',
+        prefix: 'VENT',
+        title: 'Ventas Online',
+        category: 'Marketing y Ventas',
+        featured: true,
+        bestseller: true,
+        active: true,
+        price: 5,
+        rating: 5.0,
+        reviews: 412,
+        instructor: 'Lic. Martín Valenzuela',
+        instructorAvatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Aprendé a vender todos los días por WhatsApp, Instagram, TikTok y Mercado Libre sin tener local.',
+        fullDesc: 'El curso más vendido de EmprendePDF. Dominá desde cero los sistemas reales de ventas por internet: creación de ofertas irresistibles, embudos en WhatsApp Business, cierres de venta por chat, catálogos digitales, pauta publicitaria rentable y fidelización de clientes.',
+        learnPoints: [
+          'Convertir consultas de WhatsApp e Instagram en pagos reales',
+          'Armar catálogos y tiendas express sin saber programar',
+          'Escribir textos y guiones persuasivos que eliminan objeciones',
+          'Escalar tus ventas diarias con anuncios de bajo presupuesto'
+        ],
+        chapters: buildChaptersFromList([
+          'Mentalidad del vendedor digital y cómo elegir productos ganadores',
+          'Configuración profesional de WhatsApp Business como máquina de ventas',
+          'Cómo crear una oferta irresistible que el cliente no pueda rechazar',
+          'Optimización de perfil de Instagram y TikTok para atraer compradores',
+          'Guiones de respuesta rápida: qué decir cuando preguntan "precio"',
+          'Psicología del cierre: urgencia, escasez y prueba social ética',
+          'Fotografía y videos cortos con celular que multiplican los clics',
+          'Cómo vender en Facebook Marketplace y grupos locales sin bloqueos',
+          'Publicaciones de alto impacto en Mercado Libre y plataformas de e-commerce',
+          'Estrategia de estados de WhatsApp para vender sin ser invasivo',
+          'Cómo pedir señas, cobrar por transferencia, links de pago y tarjetas',
+          'Manejo de objeciones: "es caro", "lo pienso" y "después te aviso"',
+          'Seguimiento inteligente de clientes que preguntaron y no compraron',
+          'Cómo armar combos y aumentar el ticket promedio de cada venta',
+          'Introducción a Meta Ads: tu primera campaña rentable con poco dinero',
+          'Segmentación de público comprador en Facebook e Instagram Ads',
+          'Diseño de creativos y anuncios que detienen el scroll',
+          'Métricas clave: costo por mensaje, tasa de cierre y retorno real',
+          'Cómo crear una página de ventas simple en una tarde',
+          'Logística de envíos locales y nacionales sin perder margen',
+          'Atención postventa y solicitud de testimonios reales de clientes',
+          'Programas de referidos: que tus propios clientes te traigan compradores',
+          'Estrategias de lanzamiento relámpago en fechas especiales',
+          'Cómo vender productos digitales, cursos y servicios por internet',
+          'Automatización básica de respuestas y etiquetas de seguimiento',
+          'Finanzas del vendedor online: reinversión y control de ganancias',
+          'Cómo negociar con proveedores y conseguir mejores costos',
+          'Branding personal: construir confianza para cobrar más caro',
+          'Plan de acción de 30 días para facturar todos los días desde casa',
+          'Auditoría final de tu embudo de ventas y certificación EmprendePDF'
+        ])
+      },
+
+      // 2. CARPINTERÍA
+      {
+        id: 'carpinteria-profesional',
+        prefix: 'CARP',
+        title: 'Carpintería',
+        category: 'Oficios y Taller',
+        featured: false,
+        bestseller: true,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 184,
+        instructor: 'Carlos Méndez',
+        instructorAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Fabricá muebles modernos en madera y melamina desde tu taller casero.',
+        fullDesc: 'Aprendé carpintería desde cero sin maquinaria industrial. Dominá maderas macizas, melamina, cortes rectos, ensambles ocultos, lijado, barnizado y armado de muebles rentables listos para vender.',
+        learnPoints: [
+          'Usar sierra circular, caladora, taladro y lijadora con precisión',
+          'Fabricar estantes flotantes, mesas ratonas, escritorios y racks',
+          'Trabajar melamina y colocar tapacantos con acabado de fábrica',
+          'Presupuestar muebles a medida con más del 100% de margen'
+        ],
+        chapters: buildChaptersFromList([
+          'Introducción a la carpintería moderna y montaje del taller en casa',
+          'Herramientas manuales y eléctricas esenciales para empezar',
+          'Tipos de maderas macizas, tableros MDF, pino y melamina',
+          'Seguridad en el taller, protección personal y cuidado de cuchillas',
+          'Medición exacta, escuadra, trazado y aprovechamiento de placas',
+          'Cortes rectos y curvos limpios con sierra circular y caladora',
+          'Uniones y ensambles resistentes: tarugos, tornillos y cola vinílica',
+          'Proyecto 1: Estantes flotantes minimalistas con soporte oculto',
+          'Lijado progresivo por granos para superficies suaves al tacto',
+          'Masillado de imperfecciones y preparación previa al pintado',
+          'Aplicación de tintes, impregnantes, barnices y lacas poliuretánicas',
+          'Proyecto 2: Mesa ratona estilo industrial con madera y hierro/madera',
+          'Introducción a la carpintería en melamina: despiece y optimización',
+          'Pegado y perfilado profesional de tapacantos melamínicos',
+          'Colocación de bisagras cazoleta y correderas telescópicas',
+          'Proyecto 3: Escritorio home office moderno y desarmable',
+          'Cálculo de costos de madera, herrajes, insumos y mano de obra',
+          'Cómo fijar precios competitivos y pedir seña del 50% al cliente',
+          'Proyecto 4: Organizador infantil Montessori de alta demanda',
+          'Restauración y reciclado de muebles antiguos para revender',
+          'Instalación y amurado seguro de muebles en paredes de ladrillo y durlock',
+          'Proyecto 5: Rack de TV flotante con puertas y pasa-cables',
+          'Cómo fotografiar tus muebles y publicar catálogos que vendan',
+          'Estrategias para conseguir pedidos a medida en tu ciudad',
+          'Mantenimiento y afilado básico de herramientas de corte',
+          'Proyecto 6: Banco recibidor con zapatero en madera maciza',
+          'Embalaje, flete y entrega profesional sin rayaduras',
+          'Alianzas con arquitectos, decoradores y locales comerciales',
+          'Cómo escalar tu producción y organizar pedidos semanales',
+          'Proyecto final integrador y certificación EmprendePDF'
+        ])
+      },
+
+      // 3. MECÁNICA
+      {
+        id: 'mecanica-integral',
+        prefix: 'MECA',
+        title: 'Mecánica',
+        category: 'Oficios y Taller',
+        featured: false,
+        bestseller: true,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 215,
+        instructor: 'Roberto Silva',
+        instructorAvatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Mecánica automotriz y de motos: mantenimiento, frenos, diagnóstico y service.',
+        fullDesc: 'Convertite en el mecánico de confianza de tu barrio. Aprendé el funcionamiento completo del motor de 4 tiempos, mantenimiento preventivo de autos y motos, frenos, electricidad básica y diagnóstico de fallas.',
+        learnPoints: [
+          'Realizar services completos de aceite, filtros, bujías y correas',
+          'Diagnosticar y reparar sistemas de frenos, embrague y transmisión',
+          'Detectar fallas de batería, alternador, arranque e inyección',
+          'Cobrar mano de obra y armar tu taller mecánico en casa'
+        ],
+        chapters: buildChaptersFromList([
+          'Principios de funcionamiento del motor de combustión interna',
+          'Herramientas indispensables, llaves dinamométricas y seguridad',
+          'Lubricación: tipos de aceites, viscosidades y cambio de filtros',
+          'Sistema de refrigeración: radiador, termostato, bomba de agua y purgado',
+          'Sistema de encendido: bujías, cables, bobinas y diagnóstico de chispa',
+          'Sistema de alimentación: filtros de combustible, bombas e inyectores',
+          'Service preventivo completo de 10.000 km paso a paso',
+          'Sistema de frenos: cambio de pastillas, discos, cintas y purgado',
+          'Suspensión y dirección: amortiguadores, rótulas, extremos y bujes',
+          'Sistema eléctrico básico: uso del multímetro, fusibles y relés',
+          'Batería, motor de arranque y alternador: pruebas de carga y fallas',
+          'Distribución del motor: inspección y cambio de correa y tensores',
+          'Mecánica de motos: transmisión, cadena, corona, piñón y regulación',
+          'Limpieza, armado y carburación de motos monocilíndricas',
+          'Embrague: diagnóstico de desgaste y regulación en autos y motos',
+          'Sistema de escape, sondas lambda y control de emisiones',
+          'Lectura de códigos de falla con escáner automotriz OBD2',
+          'Diagnóstico rápido: motor no arranca, pierde fuerza o recalienta',
+          'Neumáticos: desgaste irregular, rotación y control de presión',
+          'Revisión pre-compra de vehículos usados: checklist profesional',
+          'Cómo presupuestar repuestos y mano de obra sin perder dinero',
+          'Organización del taller, recepción de vehículos y órdenes de trabajo',
+          'Servicios rápidos a domicilio: auxilio de batería y frenos',
+          'Mantenimiento de flotas pequeñas, remises y motos de reparto',
+          'Manejo ecológico de aceites usados y residuos del taller',
+          'Cómo captar clientes fijos por WhatsApp y recomendaciones',
+          'Proveedores de repuestos y descuentos para mecánicos',
+          'Errores graves que debés evitar para cuidar tu reputación',
+          'Plan de crecimiento para equipar tu taller paso a paso',
+          'Evaluación práctica final y certificación EmprendePDF'
+        ])
+      },
+
+      // 4. PELUQUERÍA
+      {
+        id: 'peluqueria-profesional',
+        prefix: 'PELU',
+        title: 'Peluquería',
+        category: 'Belleza y Estética',
+        featured: false,
+        bestseller: false,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 168,
+        instructor: 'Estilista Valeria Castro',
+        instructorAvatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Cortes femeninos, masculinos, barbería, colorimetría y peinados.',
+        fullDesc: 'Aprendé peluquería unisex y barbería desde cero. Dominá el manejo de tijeras y máquinas, divisiones, cortes clásicos y modernos, degradados (fade), colorimetría básica y tratamientos capilares.',
+        learnPoints: [
+          'Manejar tijeras filo dulce, entresacadora, navaja y clipper',
+          'Realizar cortes rectos, en capas, bob y degradados masculinos',
+          'Aplicar tinturas, cobertura de canas y reflejos sin manchas',
+          'Atender a domicilio o montar tu salón en casa con agenda llena'
+        ],
+        chapters: buildChaptersFromList([
+          'Anatomía del cabello, tipos de cuero cabelludo y diagnóstico capilar',
+          'Herramientas del peluquero: tijeras, máquinas, peines y desinfección',
+          'Lavado profesional, masaje capilar y preparación antes del corte',
+          'Divisiones geométricas y ángulos de elevación en el corte',
+          'Corte femenino recto, puntas desmechadas y flequillos tendencia',
+          'Corte en capas largas y medias con movimiento natural',
+          'Corte Bob y Long Bob: precisión y simetría paso a paso',
+          'Corte masculino clásico a tijera y peine',
+          'Barbería moderna: técnica de Fade (degradado bajo, medio y alto)',
+          'Perfilado de barba, patillas y terminaciones con navaja segura',
+          'Cortes infantiles: paciencia, rapidez y técnicas prácticas',
+          'Brushing profesional: secador, cepillos térmicos y control del frizz',
+          'Planchado, ondas al agua y peinados recogidos para eventos',
+          'Colorimetría aplicada: estrella de Oswald, alturas de tono y reflejos',
+          'Preparación y aplicación correcta de tinturas y oxidantes',
+          'Cobertura perfecta de canas difíciles paso a paso',
+          'Decoloración cuidada, mechas y técnicas de iluminación',
+          'Matización de tonos naranjas y amarillos no deseados',
+          'Tratamientos rentables: nutrición, botox capilar y alisados',
+          'Bioseguridad, ventilación y cuidado de la salud del estilista',
+          'Cómo calcular el costo de gramos de tintura y productos por servicio',
+          'Armado de lista de precios y combos de corte + nutrición',
+          'Cómo armar un rincón de peluquería profesional en tu casa',
+          'Servicio de peluquería a domicilio: bolso y organización',
+          'Fotografía de antes y después para atraer clientas en redes',
+          'Gestión de turnos por WhatsApp y recordatorios automáticos',
+          'Venta de productos capilares de reventa para sumar ingresos extra',
+          'Fidelización: cómo lograr que vuelvan cada 30 días',
+          'Protocolo de atención al cliente y solución de imprevistos',
+          'Proyecto final de estilismo y certificación EmprendePDF'
+        ])
+      },
+
+      // 5. MANICURA
+      {
+        id: 'manicura-profesional',
+        prefix: 'MANI',
+        title: 'Manicura',
+        category: 'Belleza y Estética',
+        featured: false,
+        bestseller: true,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 243,
+        instructor: 'Nail Artist Micaela Ruiz',
+        instructorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Manicuría rusa combinada, esmaltado semipermanente, kapping y nail art.',
+        fullDesc: 'Uno de los servicios más rentables y recurrentes del mundo de la belleza. Aprendé preparación segura de la uña natural, manicuría combinada, esmaltado semipermanente sin desprendimientos y kapping gel.',
+        learnPoints: [
+          'Preparar cutículas con torno y tijera sin lastimar la lámina',
+          'Lograr esmaltados semipermanentes que duren más de 21 días',
+          'Realizar nivelación y kapping gel para uñas quebradizas',
+          'Construir una cartera de clientas fijas cada 3 semanas'
+        ],
+        chapters: buildChaptersFromList([
+          'Anatomía de la uña natural, enfermedades y contraindicaciones',
+          'Bioseguridad, esterilización de herramientas y mesa de trabajo',
+          'Kit inicial inteligente: cabina UV/LED, torno, fresas y pinceles',
+          'Limado y estructuras comerciales: cuadrada, almendra, coffin y oval',
+          'Manicuría tradicional y manicuría combinada con torno paso a paso',
+          'Preparación química correcta: deshidratador, primer y base coat',
+          'Aplicación perfecta de esmaltado semipermanente cerca de cutícula',
+          'Sellado de bordes libres para evitar levantamientos prematuros',
+          'Retirado seguro de semipermanente sin dañar la uña natural',
+          'Nivelación con base rubber para corregir imperfecciones',
+          'Kapping gel paso a paso: refuerzo protector de alta resistencia',
+          'Introducción a Soft Gel: extensión rápida y natural en 45 minutos',
+          'Mantenimiento y service cada 21 días: protocolo completo',
+          'Nail Art comercial 1: francesita perfecta y baby boomer',
+          'Nail Art comercial 2: líneas finas, efectos glazed, aura y pedrería',
+          'Manicuría masculina y spa de manos hidratante',
+          'Belleza de pies express y esmaltado semipermanente pedicura',
+          'Solución de problemas: desprendimiento, calor en cabina y alergias',
+          'Cálculo exacto de costo por servicio y rentabilidad por hora',
+          'Cómo fijar tarifas diferenciadas por nivel de diseño',
+          'Fotografía macro con celular de tus trabajos para Instagram',
+          'Políticas de turnos, señas y cancelaciones para no perder tiempo',
+          'Cómo conseguir tus primeras 15 clientas en tu barrio',
+          'Combos promocionales para fechas festivas y eventos',
+          'Atención a domicilio: valija organizada y tiempos de traslado',
+          'Fidelización con tarjetas de puntos y regalos de cumpleaños',
+          'Cuidado ergonómico de la espalda y vista de la manicurista',
+          'Proveedores mayoristas de insumos y marcas recomendadas',
+          'Plan de crecimiento: de tu mesa en casa a tu propio estudio',
+          'Portafolio final y certificación EmprendePDF'
+        ])
+      },
+
+      // 6. MARKETING DE SERVICIOS
+      {
+        id: 'marketing-de-servicios',
+        prefix: 'MKTS',
+        title: 'Marketing de servicios',
+        category: 'Marketing y Ventas',
+        featured: false,
+        bestseller: false,
+        active: true,
+        price: 5,
+        rating: 4.8,
+        reviews: 134,
+        instructor: 'Lic. Sofía Martínez',
+        instructorAvatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Conseguí clientes constantes para oficios, consultorías, estética y salud.',
+        fullDesc: 'Vender un servicio intangible requiere estrategias distintas a vender un producto físico. Aprendé a generar confianza, posicionar tu marca personal, armar paquetes de servicios y llenar tu agenda.',
+        learnPoints: [
+          'Transformar tus habilidades en paquetes de servicios claros y atractivos',
+          'Posicionarte en Google Maps y redes locales como la mejor opción',
+          'Armar presupuestos profesionales que justifiquen tus honorarios',
+          'Crear sistemas de recomendación y contratos recurrentes'
+        ],
+        chapters: buildChaptersFromList([
+          'Diferencias clave entre vender productos y vender servicios intangibles',
+          'Cómo definir tu cliente ideal y el problema urgente que resolvés',
+          'Empaquetado de servicios: cómo crear planes Básico, Pro y Premium',
+          'Construcción de autoridad y confianza antes de la primera reunión',
+          'Google Perfil de Empresa (Google Maps): captar clientes que te buscan hoy',
+          'Cómo conseguir reseñas de 5 estrellas que vendan por vos',
+          'Marca personal en redes: qué publicar cuando vendés un servicio',
+          'El poder del "Antes y Después" y casos de éxito documentados',
+          'Cómo estructurar una reunión o llamada de diagnóstico efectiva',
+          'Presentación de presupuestos profesionales sin competir por precio',
+          'Estrategias para cobrar por adelantado o por hitos de trabajo',
+          'Marketing local de cercanía: alianzas con negocios complementarios',
+          'Cómo convertir un servicio único en un abono mensual recurrente',
+          'Scripts de seguimiento post-presupuesto para cerrar más clientes',
+          'Contenido educativo corto: enseñar un poco para vender mucho',
+          'Uso estratégico de WhatsApp para gestionar agenda y clientes',
+          'Cómo manejar reclamos o garantías en servicios con elegancia',
+          'Anuncios locales segmentados por radio de kilómetros en Meta Ads',
+          'Automatización de reservas y recordatorios de turnos',
+          'Estrategia de email y listas de difusión para reactivar clientes',
+          'Cómo subir tus precios sin perder a tus clientes actuales',
+          'Sistematización de la entrega del servicio para ahorrar tiempo',
+          'Encuestas de satisfacción que generan testimonios en video',
+          'Programas de incentivos para clientes que te recomiendan',
+          'Cómo delegar tareas operativas cuando tu agenda se llena',
+          'Errores típicos de los prestadores de servicios independientes',
+          'Calendario editorial mensual para profesionales y técnicos',
+          'Métricas de rentabilidad por hora trabajada',
+          'Plan de expansión de 90 días para consolidar tu cartera',
+          'Plan estratégico final y certificación EmprendePDF'
+        ])
+      },
+
+      // 7. MARKETING DE PRODUCTOS
+      {
+        id: 'marketing-de-productos',
+        prefix: 'MKTP',
+        title: 'Marketing de productos',
+        category: 'Marketing y Ventas',
+        featured: false,
+        bestseller: false,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 151,
+        instructor: 'Lic. Martín Valenzuela',
+        instructorAvatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Posicionamiento, packaging, lanzamiento y rotación de productos físicos.',
+        fullDesc: 'Aprendé a destacar cualquier producto físico en mercados competitivos. Desde el diseño del packaging y naming hasta estrategias de lanzamientos, combos, exhibición visual y campañas de alta conversión.',
+        learnPoints: [
+          'Diferenciar tu producto para no pelear solo por ser el más barato',
+          'Diseñar presentaciones y packaging que aumentan el valor percibido',
+          'Crear lanzamientos y promociones que liquidan stock rápido',
+          'Vender tanto al consumidor final como a revendedores mayoristas'
+        ],
+        chapters: buildChaptersFromList([
+          'Psicología del consumidor: por qué la gente compra un producto y no otro',
+          'Propuesta única de valor: cómo diferenciar productos similares',
+          'Naming y branding: elegir nombres y colores memorables para tu marca',
+          'Packaging que vende: etiquetas, cajas y presentación unboxing',
+          'Fotografía de producto estilo e-commerce y estilo de vida (lifestyle)',
+          'Descripciones de producto enfocadas en beneficios y transformación',
+          'Estrategias de pricing: precios psicológicos y anclaje de valor',
+          'Creación de kits, packs y combos para multiplicar el carrito',
+          'Lanzamiento de nuevos productos: etapa de expectativa y preventa',
+          'Cómo mover productos estancados sin destruir la rentabilidad',
+          'Visual merchandising: cómo exhibir productos en ferias y vidrieras',
+          'Catálogos digitales interactivos en PDF y WhatsApp',
+          'Marketing de influencers y micro-creadores por canje de producto',
+          'Videos unboxing y demostraciones de uso en Reels y TikTok',
+          'Venta mayorista: cómo armar listas de precios para comercios',
+          'Cómo conseguir puntos de venta en tiendas físicas de tu ciudad',
+          'Estrategias de fechas comerciales: Día de la Madre, Navidad, etc.',
+          'Fidelización con cupones de recompra dentro del paquete',
+          'Gestión de reseñas y fotos de clientes usando tu producto',
+          'Campañas de retargeting para quienes miraron tu catálogo',
+          'Análisis de productos estrella (Pareto 80/20) en tu negocio',
+          'Control de inventario y planificación de compras de insumos',
+          'Cross-selling y up-selling al momento de confirmar el pedido',
+          'Cómo crear ediciones limitadas para generar urgencia real',
+          'Políticas claras de cambios y garantías que dan seguridad',
+          'Storytelling de marca: contar cómo fabricás tus productos',
+          'Expansión a otras ciudades mediante envíos optimizados',
+          'Errores mortales en el lanzamiento de productos físicos',
+          'Hoja de ruta trimestral de campañas y promociones',
+          'Proyecto final de lanzamiento y certificación EmprendePDF'
+        ])
+      },
+
+      // 8. MACRAMÉ
+      {
+        id: 'macrame-decorativo',
+        prefix: 'MACR',
+        title: 'Macramé',
+        category: 'Artesanías y Diseño',
+        featured: false,
+        bestseller: false,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 142,
+        instructor: 'Artesana Lucía Beltrán',
+        instructorAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1528825871115-3581a5387919?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Tapices, portamacetas, espejos y decoración boho chic hecha a mano.',
+        fullDesc: 'Dominá el arte de los nudos decorativos con mínima inversión inicial. Aprendé todos los nudos esenciales del macramé y creá piezas de decoración para el hogar, eventos y regalos de alto valor artesanal.',
+        learnPoints: [
+          'Dominar nudo alondra, plano, festón, espiral y josefina',
+          'Calcular la longitud exacta de hilos para no quedarte corto',
+          'Tejer portamacetas, tapices murales, espejos y almohadones',
+          'Vender tus piezas en ferias, tiendas deco y redes sociales'
+        ],
+        chapters: buildChaptersFromList([
+          'Historia del macramé moderno y materiales: cordón de algodón, yute y trapillo',
+          'Herramientas básicas, soportes de trabajo y preparación de ramas naturales',
+          'Cómo calcular el largo exacto de cuerdas según el diseño',
+          'Nudo Alondra y montajes iniciales limpios y parejos',
+          'Nudo Plano (cuadrado) y sus variaciones geométricas',
+          'Nudo Espiral (ADN) y técnicas de tensión uniforme',
+          'Nudo Festón horizontal, diagonal y vertical paso a paso',
+          'Proyecto 1: Llaveros y señaladores de libros ideales para souvenirs',
+          'Proyecto 2: Portamacetas colgante clásico de 4 brazos',
+          'Nudos decorativos avanzados: nudo pipa, margarita y josefina',
+          'Proyecto 3: Tapiz mural de pared tamaño mediano con flecos',
+          'Técnicas de peinado, corte y endurecimiento de flecos',
+          'Incorporación de cuentas de madera, aros metálicos y plumas tejidas',
+          'Proyecto 4: Espejo circular estilo boho chic tejido en macramé',
+          'Teñido artesanal de hilos (técnica dip-dye) con tintes naturales',
+          'Proyecto 5: Camino de mesa y posavasos tejidos',
+          'Proyecto 6: Funda de almohadón texturada con rombos en relieve',
+          'Cortinas y respaldos de cama en macramé a pedido',
+          'Cálculo de costos por metro de hilo y valorización de horas tejidas',
+          'Cómo fijar precios rentables para piezas artesanales únicas',
+          'Fotografía de decoración con luz natural en ambientes del hogar',
+          'Cómo vender pedidos personalizados para bodas y eventos',
+          'Participación en ferias de diseño: armado de stand atractivo',
+          'Alianzas con viveros, mueblerías y locales de decoración',
+          'Cuidado, limpieza y recomendaciones de lavado para tus clientes',
+          'Packaging ecológico con etiquetas personalizadas de marca',
+          'Gestión de encargos a medida con fechas de entrega claras',
+          'Cómo crear colecciones por temporada',
+          'Plan de negocio artesanal para vivir del macramé',
+          'Obra final de colección y certificación EmprendePDF'
+        ])
+      },
+
+      // 9. COSTURA
+      {
+        id: 'costura-y-confeccion',
+        prefix: 'COST',
+        title: 'Costura',
+        category: 'Artesanías y Diseño',
+        featured: false,
+        bestseller: true,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 192,
+        instructor: 'Elena Rodríguez',
+        instructorAvatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Dominá la máquina de coser, moldería base, arreglos y confección.',
+        fullDesc: 'Curso completo en PDF para perderle el miedo a la máquina de coser desde el día 1. Aprendé enhebrado, calibración, costuras rectas y curvas, colocación de cierres, arreglos rápidos y confección de artículos rentables.',
+        learnPoints: [
+          'Enhebrar, regular tensión y elegir agujas e hilos según la tela',
+          'Realizar dobladillos, cierres, elásticos y arreglos de ropa',
+          'Trazar moldes y confeccionar bolsos, delantales, fundas y prendas',
+          'Generar ingresos rápidos con taller de arreglos y confección'
+        ],
+        chapters: buildChaptersFromList([
+          'Conociendo tu máquina de coser familiar: partes, agujas y prensatelas',
+          'Enhebrado superior, bobina y regulación perfecta de tensión',
+          'Ejercicios de control de pedal: líneas rectas, esquinas y curvas',
+          'Tipos de telas: planas, de punto, algodón, gabardina y loneta',
+          'Costuras básicas, sobrehilado zig-zag y terminaciones limpias',
+          'Cómo tomar medidas corporales y de objetos con precisión',
+          'Proyecto 1: Individuales, servilletas y caminos de mesa con esquinas mitradas',
+          'Colocación de elásticos planos y fruncidos parejos',
+          'Proyecto 2: Neceseres y cartucheras con cierre paso a paso',
+          'Colocación de cierres comunes e invisibles sin complicaciones',
+          'Proyecto 3: Bolso tote bag reforzado con bolsillo interno',
+          'Arreglos de ropa 1: acortar pantalones y jeans manteniendo el ruedo',
+          'Arreglos de ropa 2: entallar camisas, cambiar cierres y reparar roturas',
+          'Proyecto 4: Delantal de cocina o taller con tiras regulables',
+          'Introducción a la moldería base: falda recta y pantalón pijama',
+          'Corte de telas al hilo, márgenes de costura y marcado con tiza',
+          'Proyecto 5: Conjunto de descanso / pijama cómodo paso a paso',
+          'Blanquería rentable: fundas de almohada, sábanas ajustables y cortinas',
+          'Colocación de bies, vivos y botones con ojal automático',
+          'Proyecto 6: Mochila matera o bolso organizador multiuso',
+          'Mantenimiento, limpieza y lubricación básica de tu máquina',
+          'Lista de precios para arreglos de ropa y confecciones a medida',
+          'Cómo calcular metros de tela y avíos para presupuestar sin pérdidas',
+          'Organización del taller de costura en un espacio reducido',
+          'Cómo conseguir clientes de arreglos en tu barrio y edificios',
+          'Producción en serie de accesorios para vender en ferias y redes',
+          'Uniformes sencillos y delantales personalizados para comercios',
+          'Fotografía de prendas y accesorios para catálogo de WhatsApp',
+          'Plan de crecimiento para sumar máquinas y producción',
+          'Proyecto final de confección y certificación EmprendePDF'
+        ])
+      },
+
+      // 10. BARTENDER
+      {
+        id: 'bartender-cocteleria',
+        prefix: 'BART',
+        title: 'Bartender',
+        category: 'Gastronomía',
+        featured: false,
+        bestseller: false,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 139,
+        instructor: 'Head Bartender Julián Navarro',
+        instructorAvatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Coctelería clásica, moderna, mocktails y barras móviles para eventos.',
+        fullDesc: 'Aprendé el oficio de bartender profesional desde cero. Dominá herramientas de barra, técnicas de batido y refrescado, cristalería, más de 50 recetas clásicas y de autor, y cómo montar barras móviles para eventos.',
+        learnPoints: [
+          'Manejar coctelera, jigger, cuchara de bar, coladores y cristalería',
+          'Preparar cócteles clásicos internacionales y tragos sin alcohol',
+          'Elaborar almíbares, macerados y decoraciones (garnish) de autor',
+          'Cotizar y montar barras móviles para cumpleaños, bodas y eventos'
+        ],
+        chapters: buildChaptersFromList([
+          'El rol del bartender profesional, historia y cultura de la coctelería',
+          'Herramientas esenciales de barra: coctelera, jigger, barspoon y coladores',
+          'Cristalería y hielo: cómo elegir el vaso y el hielo ideal para cada trago',
+          'Métodos de elaboración: directo, refrescado, batido, licuado y macerado',
+          'Destilados base 1: Vodka, Gin y Ron (origen, perfiles y maridajes)',
+          'Destilados base 2: Tequila, Whisky, Pisco y licores aperitivos',
+          'Balance de sabores: dulzor, acidez, amargor y graduación alcohólica',
+          'Elaboración de almíbares simples, saborizados y jugos clarificados',
+          'Coctelería clásica con Gin: Gin Tonic perfecto, Negroni y Tom Collins',
+          'Coctelería clásica con Ron: Mojito, Daiquiri, Cuba Libre y Piña Colada',
+          'Coctelería clásica con Vodka: Cosmopolitan, Moscow Mule y Caipiroska',
+          'Coctelería clásica con Whisky y Tequila: Old Fashioned, Whisky Sour y Margarita',
+          'Aperitivos y vermutería moderna: Aperol Spritz, Fernet y Cynar Julep',
+          'Mocktails: coctelería sin alcohol creativa de altísima rentabilidad',
+          'Garnish y decoración profesional: deshidratados, twist cítricos y aromas',
+          'Mise en place: cómo organizar la estación de trabajo para velocidad máxima',
+          'Servicio responsable, control de consumo y hospitalidad en barra',
+          'Control de mermas, inventarios y dosificación exacta en eventos',
+          'Cálculo de costos por cóctel y armado de cartas rentables',
+          'Cómo montar tu propio servicio de Barra Móvil para eventos privados',
+          'Cálculo de insumos, hielo y bebidas según cantidad de invitados',
+          'Diseño de cartas personalizadas para bodas, 15 años y empresas',
+          'Alianzas con salones de fiestas, DJs y organizadores de eventos',
+          'Coctelería de autor: cómo crear tus propios tragos firma',
+          'Limpieza, higiene y cierre operativo de barra',
+          'Fotografía y videos atractivos de tragos para Instagram y TikTok',
+          'Cómo presupuestar eventos con seña y contrato claro',
+          'Trabajo en bares y restaurantes: cómo destacar en una prueba práctica',
+          'Plan de expansión: de bartender freelance a empresa de barras móviles',
+          'Diseño de carta final y certificación EmprendePDF'
+        ])
+      },
+
+      // 11. HABILIDADES DIGITALES
+      {
+        id: 'habilidades-digitales',
+        prefix: 'DIGI',
+        title: 'Habilidades digitales',
+        category: 'Tecnología y Digital',
+        featured: false,
+        bestseller: false,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 176,
+        instructor: 'Ing. Laura Fernández',
+        instructorAvatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Productividad, herramientas en la nube, IA práctica y trabajo remoto.',
+        fullDesc: 'Dominá las herramientas digitales más pedidas por empresas y emprendedores hoy. Aprendé organización en la nube, hojas de cálculo, diseño gráfico rápido con Canva, inteligencia artificial aplicada y asistencia virtual.',
+        learnPoints: [
+          'Dominar Google Workspace, Drive, Docs, Sheets y gestión de correos',
+          'Crear diseños profesionales para redes y folletos con Canva',
+          'Usar Inteligencia Artificial (ChatGPT y otras) para multiplicar productividad',
+          'Ofrecer servicios de asistencia virtual y gestión digital desde casa'
+        ],
+        chapters: buildChaptersFromList([
+          'Mapa de habilidades digitales más demandadas para trabajar desde casa',
+          'Seguridad digital: contraseñas fuertes, doble factor y protección contra estafas',
+          'Dominio de Google Workspace: Gmail profesional, filtros y firmas',
+          'Google Drive y almacenamiento en la nube: organización y permisos',
+          'Documentos profesionales y presupuestos en Google Docs / Word',
+          'Hojas de cálculo prácticas (Excel / Google Sheets): fórmulas esenciales',
+          'Control de gastos, stock y tablas dinámicas simples en Sheets',
+          'Diseño gráfico rápido y profesional con Canva desde cero',
+          'Creación de logos, tarjetas digitales, flyers y catálogos en Canva',
+          'Edición básica de imágenes y eliminación de fondos para productos',
+          'Introducción práctica a la Inteligencia Artificial generativa',
+          'Ingeniería de prompts: cómo pedirle textos, ideas y resúmenes a la IA',
+          'Uso de IA para redactar correos, anuncios y atención al cliente',
+          'Gestión de proyectos y tareas con Trello y Notion',
+          'Videollamadas profesionales en Zoom y Google Meet: configuración y etiqueta',
+          'Creación de formularios de pedidos y encuestas con Google Forms',
+          'Gestión básica de redes sociales y programación de publicaciones',
+          'Firmas digitales de documentos y manejo avanzado de archivos PDF',
+          '¿Qué es un Asistente Virtual y qué servicios podés ofrecer hoy?',
+          'Cómo armar tu portafolio digital sin experiencia previa',
+          'Plataformas de trabajo freelance y cómo crear un perfil atractivo',
+          'Cómo conseguir clientes locales que necesitan ayuda digital',
+          'Cobros internacionales y billeteras virtuales para freelancers',
+          'Gestión del tiempo y productividad trabajando desde el hogar',
+          'Automatizaciones simples entre formularios, correos y planillas',
+          'Creación de presentaciones visuales de alto impacto',
+          'Cómo presupuestar paquetes mensuales de asistencia digital',
+          'Comunicación efectiva con clientes remotos',
+          'Plan de 30 días para conseguir tu primer ingreso digital',
+          'Proyecto integrador digital y certificación EmprendePDF'
+        ])
+      },
+
+      // 12. INGLÉS
+      {
+        id: 'ingles-practico',
+        prefix: 'INGL',
+        title: 'Inglés',
+        category: 'Idiomas',
+        featured: false,
+        bestseller: false,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 204,
+        instructor: 'Prof. Victoria Dawson',
+        instructorAvatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1543109740-4bdb38fda756?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Inglés práctico desde cero para trabajo, viajes, negocios y atención al cliente.',
+        fullDesc: 'Aprendé inglés real y comunicativo sin memorizar reglas aburridas. Un capítulo por día con vocabulario esencial, pronunciación figurada, frases listas para usar en entrevistas, viajes, turismo y trabajo remoto.',
+        learnPoints: [
+          'Presentarte, mantener conversaciones cotidianas y hacer preguntas',
+          'Comprender estructuras clave en presente, pasado y futuro sin trabarte',
+          'Redactar correos, mensajes y currículums en inglés profesional',
+          'Desenvolverte en entrevistas laborales, viajes y atención turística'
+        ],
+        chapters: buildChaptersFromList([
+          'Sonidos clave del inglés, pronunciación práctica y saludos naturales',
+          'Presentaciones personales, nacionalidades, profesiones y datos básicos',
+          'El verbo To Be en la vida real: afirmaciones, negaciones y preguntas',
+          'Números, precios, fechas, horas y manejo de dinero en inglés',
+          'Vocabulario esencial del hogar, oficina y herramientas cotidianas',
+          'Presente Simple: rutinas diarias, hábitos y descripción de tu trabajo',
+          'Preguntas clave con Wh- (What, Where, When, Why, How much)',
+          'Presente Continuo: hablar de lo que estás haciendo ahora mismo',
+          'En el restaurante, café y compras: pedir y pagar con seguridad',
+          'Direcciones, transporte, aeropuertos y hoteles para viajeros',
+          'Pasado Simple (verbos regulares e irregulares más usados)',
+          'Contar experiencias previas y tu historia laboral en pasado',
+          'Futuro con Going to y Will: planes, proyectos y promesas',
+          'Verbos modales indispensables: Can, Could, Should, Must y Would',
+          'Inglés para atención al cliente y turismo: recibir y ayudar personas',
+          'Inglés por teléfono y videollamadas: frases para pedir que repitan',
+          'Redacción de correos electrónicos formales e informales',
+          'Vocabulario de negocios, ventas, precios y negociaciones',
+          'Cómo armar tu CV y perfil de LinkedIn en inglés',
+          'Entrevista laboral en inglés: las 15 preguntas más frecuentes y respuestas',
+          'Conectores esenciales para hablar con fluidez y naturalidad',
+          'Phrasal verbs más comunes en el trabajo y la vida diaria',
+          'Comprensión auditiva: trucos para entrenar el oído todos los días',
+          'Expresiones idiomáticas reales que usan los nativos',
+          'Inglés para redes sociales, e-commerce y soporte online',
+          'Cómo pensar en inglés y dejar de traducir palabra por palabra',
+          'Simulacro de conversación comercial completa paso a paso',
+          'Errores típicos de hispanohablantes y cómo corregirlos',
+          'Plan de inmersión gratuita de 20 minutos diarios',
+          'Evaluación comunicativa final y certificación EmprendePDF'
+        ])
+      },
+
+      // 13. INTRODUCCIÓN AL DISEÑO E IMPRESIÓN EN 3D
+      {
+        id: 'diseno-e-impresion-3d',
+        prefix: 'IM3D',
+        title: 'Introducción al diseño e impresión en 3D',
+        category: 'Tecnología y Digital',
+        featured: false,
+        bestseller: true,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 165,
+        instructor: 'Téc. Sebastián Morales',
+        instructorAvatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Calibración, laminado, diseño de piezas y negocio de impresión 3D.',
+        fullDesc: 'Convertí una impresora 3D de escritorio en una fábrica personal de productos rentables. Aprendé cómo funciona la tecnología FDM, filamentos PLA/PETG, configuración de Cura/OrcaSlicer, diseño 3D básico y ventas.',
+        learnPoints: [
+          'Armar, nivelar cama y calibrar flujo y temperatura sin fallos',
+          'Dominar programas laminadores (Cura / OrcaSlicer) y soportes',
+          'Diseñar llaveros, cortantes, soportes y repuestos desde cero',
+          'Calcular gramos, horas de máquina y vender piezas personalizadas'
+        ],
+        chapters: buildChaptersFromList([
+          'Cómo funciona la impresión 3D FDM y qué impresora conviene comprar',
+          'Partes de la impresora 3D: extrusor, hotend, cama caliente y ejes',
+          'Armado inicial, ajuste de correas y nivelación perfecta de cama',
+          'Filamentos esenciales: PLA, PETG, TPU flexible y ABS (usos y temperaturas)',
+          'Dónde descargar miles de modelos 3D listos para imprimir',
+          'Introducción a programas laminadores (Slicers): Cura y OrcaSlicer',
+          'Parámetros clave: altura de capa, perímetros, relleno y velocidades',
+          'Adherencia a la cama y configuración correcta de soportes',
+          'Tu primera impresión exitosa y calibración con cubo de prueba',
+          'Solución de fallos comunes: warping, stringing (pelitos) y atascos',
+          'Introducción al diseño 3D fácil con Tinkercad desde cero',
+          'Diseño de llaveros personalizados con logos y nombres en relieve',
+          'Diseño de cortantes y sellos para repostería y porcelana fría',
+          'Introducción al modelado paramétrico con Fusion 360',
+          'Medición con calibre digital para diseñar repuestos funcionales',
+          'Postprocesado de piezas: lijado, masillado y pintado acrílico',
+          'Inserción de tuercas, imanes y uniones de piezas grandes',
+          'Mantenimiento preventivo de boquillas, teflón y lubricación',
+          'Cálculo exacto de costos: filamento, electricidad, desgaste y horas',
+          'Cómo ponerle precio a impresiones por unidad y por mayor',
+          'Productos 3D más vendidos: mates, macetas, soportes y regalos',
+          'Personalización corporativa: merch para empresas y eventos',
+          'Fotografía de piezas impresas en 3D que destacan los detalles',
+          'Cómo vender en Mercado Libre, Instagram y ferias geek/diseño',
+          'Optimización de tiempos de impresión para producir en lotes',
+          'Almacenamiento y secado de filamentos para evitar humedad',
+          'Cómo ofrecer servicio de impresión 3D a pedido a terceros',
+          'Planificación para sumar una segunda y tercera impresora',
+          'Checklist de calidad antes de despachar cada pedido',
+          'Proyecto final de diseño e impresión y certificación EmprendePDF'
+        ])
+      },
+
+      // 14. MANUALIDADES VARIAS
+      {
+        id: 'manualidades-varias',
+        prefix: 'MANU',
+        title: 'Manualidades varias',
+        category: 'Artesanías y Diseño',
+        featured: false,
+        bestseller: false,
+        active: true,
+        price: 5,
+        rating: 4.8,
+        reviews: 148,
+        instructor: 'Prof. Daniela Ortiz',
+        instructorAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Velas aromáticas, jabones artesanales, resina, souvenirs y cajas regalo.',
+        fullDesc: 'Un recorrido completo por las manualidades de mayor salida comercial y menor inversión inicial. Aprendé a fabricar velas de soja, jabones decorativos, piezas en resina epoxi, papelería creativa y souvenirs para eventos.',
+        learnPoints: [
+          'Elaborar velas aromáticas de cera de soja en envases reutilizables',
+          'Fabricar jabones artesanales de glicerina con aromas y colores',
+          'Crear llaveros y piezas brillantes en resina epoxi paso a paso',
+          'Armar combos de souvenirs y cajas regalo para cumpleaños y eventos'
+        ],
+        chapters: buildChaptersFromList([
+          'Panorama de las manualidades más rentables para hacer en casa',
+          'Herramientas multiuso, mesa de trabajo y organización de insumos',
+          'Velas aromáticas de soja 1: ceras, pabilos, esencias y puntos de fusión',
+          'Velas aromáticas de soja 2: vertido sin rechupes y etiquetas de marca',
+          'Jabones artesanales de glicerina: derretido, colorantes y moldes',
+          'Jabones exfoliantes y souvenirs perfumados para eventos',
+          'Introducción a la resina epoxi: proporciones, mezclado y sin burbujas',
+          'Proyecto en resina: llaveros personalizados con letras, flores y glitter',
+          'Porcelana fría básica: modelado de adornos y toppers de torta',
+          'Papelería creativa: cajas explosivas, bolsas regalo y toppers',
+          'Decoupage y pintura decorativa sobre madera MDF y frascos',
+          'Sales de baño y bombas efervescentes artesanales para spa',
+          'Armado de boxes de regalo temáticos (Día de la Madre, San Valentín)',
+          'Souvenirs rentables para baby showers, bautismos y cumpleaños',
+          'Combinación de técnicas: set de vela + jabón + tarjeta personalizada',
+          'Proveedores mayoristas de envases, esencias y moldes',
+          'Cálculo de costos por unidad y armado de packs por 10, 20 y 50 unidades',
+          'Cómo fijar precios mayoristas y minoristas con buena ganancia',
+          'Fotografía estética de artesanías con fondos simples y luz natural',
+          'Cómo vender en Instagram, TikTok y grupos de mamás y eventos',
+          'Preparación de stock para fechas festivas clave del año',
+          'Packaging protector para envíos seguros sin roturas',
+          'Etiquetado profesional: cómo darle aspecto de marca boutique',
+          'Alianzas con florerías, regalerías y organizadores de eventos',
+          'Cómo tomar pedidos personalizados con seña previa',
+          'Control de tiempos de secado y curado de cada material',
+          'Ideas de renovación de catálogo por estación del año',
+          'Errores comunes con ceras, resinas y pegamentos y cómo evitarlos',
+          'Plan de ventas mensual para generar ingresos constantes',
+          'Colección artesanal final y certificación EmprendePDF'
+        ])
+      },
+
+      // 15. FOTOGRAFÍA Y VIDEO PROFESIONAL CON TU MÓVIL
+      {
+        id: 'fotografia-video-movil',
+        prefix: 'FOTO',
+        title: 'Fotografía y video profesional con tu móvil',
+        category: 'Tecnología y Digital',
+        featured: false,
+        bestseller: false,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 189,
+        instructor: 'Filmmaker Andrés Ríos',
+        instructorAvatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Sacá fotos de estudio y grabá Reels y videos comerciales solo con tu celular.',
+        fullDesc: 'No necesitás cámaras costosas para lograr imágenes de nivel profesional. Aprendé configuración manual de cámara móvil, iluminación casera, composición, movimientos cinematográficos, edición en CapCut y Lightroom Mobile.',
+        learnPoints: [
+          'Dominar exposición, enfoque, ISO, velocidad y resolución 4K en tu móvil',
+          'Armar iluminación profesional con luz natural y luces económicas',
+          'Grabar Reels, TikToks y videos comerciales dinámicos con transiciones',
+          'Ofrecer servicios de creación de contenido a comercios y emprendedores'
+        ],
+        chapters: buildChaptersFromList([
+          'Configuración oculta de la cámara de tu celular: resolución, fps y cuadrícula',
+          'Limpieza de lentes, bloqueo de enfoque y control manual de exposición',
+          'Reglas de composición: tercios, líneas guía, simetría y aire visual',
+          'Dominando la luz natural: hora dorada, ventanas y difusores caseros',
+          'Esquemas de iluminación económica con aros LED y reflectores',
+          'Fotografía de producto en casa: fondos, sombras y reflejos controlados',
+          'Fotografía gastronómica: cómo hacer que la comida se vea irresistible',
+          'Retratos profesionales con modo retrato y lentes 2x/3x del móvil',
+          'Edición fotográfica profesional con Adobe Lightroom Mobile gratis',
+          'Creación de presets propios para mantener una estética uniforme',
+          'Fundamentos de video vertical (9:16) vs horizontal (16:9)',
+          'Movimientos de cámara estables sin estabilizador (paneo, tilt, orbit)',
+          'Audio limpio: cómo grabar voz clara usando el celular o micrófono corbatero',
+          'Estructura de un video comercial que retiene la atención en 3 segundos',
+          'Edición completa en CapCut 1: cortes al ritmo, velocidad y encuadres',
+          'Edición completa en CapCut 2: subtítulos dinámicos, textos y música',
+          'Transiciones creativas en cámara para videos de productos y locales',
+          'Color grading básico en móvil para dar aspecto cinematográfico',
+          'Cómo grabar un video "Antes y Después" de alto impacto',
+          'Fotografía y video para inmobiliarias, ropa, estética y gastronomía',
+          'Armado de un mini estudio portátil dentro de una mochila',
+          'Cómo vender paquetes mensuales de fotos y Reels a comercios locales',
+          'Guiones rápidos para grabar 10 videos en una sola tarde',
+          'Exportación en máxima calidad sin que Instagram o WhatsApp compriman',
+          'Cómo armar tu portafolio visual en Instagram desde cero',
+          'Presupuestos por sesión de fotos y packs de videos mensuales',
+          'Dirección básica de personas que tienen vergüenza frente a cámara',
+          'Derechos de música y bancos de recursos gratuitos',
+          'Plan de 30 días para conseguir tus primeros 3 clientes mensuales',
+          'Proyecto audiovisual final y certificación EmprendePDF'
+        ])
+      },
+
+      // 16. CURSO EXTRA AGREGADO DE ALTÍSIMA DEMANDA: SUBLIMACIÓN Y ESTAMPADO PERSONALIZADO
+      {
+        id: 'sublimacion-estampado-personalizado',
+        prefix: 'SUBL',
+        title: 'Sublimación y Estampado Personalizado',
+        category: 'Artesanías y Diseño',
+        featured: false,
+        bestseller: true,
+        active: true,
+        price: 5,
+        rating: 4.9,
+        reviews: 227,
+        instructor: 'Diseñador Franco Pereyra',
+        instructorAvatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=150&q=80',
+        image: 'https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=800&q=80',
+        shortDesc: 'Estampá remeras, tazas, gorras, sets materos y regalos empresariales con margen +150%.',
+        fullDesc: 'Uno de los negocios más rápidos de amortizar desde casa. Aprendé sublimación y vinilo textil paso a paso: temperaturas y tiempos exactos, perfiles de color, preparación de plantillas, estampado de tazas, remeras, gorras y ventas por mayor.',
+        learnPoints: [
+          'Configurar impresora de sublimación, tintas, papeles y perfiles de color',
+          'Dominar tablas exactas de temperatura, tiempo y presión por material',
+          'Estampar tazas mágicas, remeras deportivas, gorras, almohadones y mates',
+          'Vender pedidos personalizados a egresados, empresas, clubes y eventos'
+        ],
+        chapters: buildChaptersFromList([
+          '¿Qué es la sublimación y por qué es uno de los negocios más rentables en casa?',
+          'Equipamiento inicial: impresora, tintas de sublimación, papel y estampadora',
+          'Configuración de perfiles de color ICC para lograr colores vivos y reales',
+          'Diseño de plantillas y medidas exactas para tazas, remeras y gorras',
+          'Estampado de tazas blancas y tazas mágicas sin marcas ni quemaduras',
+          'Estampado textil en telas de poliéster, modal y camisetas deportivas',
+          'Estampado de gorras trucker y parches personalizados',
+          'Introducción al vinilo textil (HTV) para estampar prendas de algodón oscuro',
+          'Uso de plotter de corte y depilado limpio de diseños complejos',
+          'Tabla maestra de temperaturas, segundos y presión para más de 25 objetos',
+          'Sublimación de sets materos, termos, chops y botellas deportivas',
+          'Productos escolares y oficina: cartucheras, mousepads, lanyards y agendas',
+          'Solución de fallos: efecto fantasma, colores apagados y manchas de tinta',
+          'Cuidado y mantenimiento de cabezales de impresora y resistencias',
+          'Creación de mockups digitales para mostrar tus productos antes de fabricar',
+          'Cálculo exacto de costos de insumos blancos, tinta, papel y energía',
+          'Estrategias de precios por unidad y descuentos por cantidad (10, 50, 100 u.)',
+          'Cómo vender regalos personalizados para cumpleaños, Día del Padre y Navidad',
+          'Venta corporativa B2B: merchandising para comercios, talleres y empresas',
+          'Egresados y clubes deportivos: conjuntos e indumentaria personalizada',
+          'Proveedores mayoristas de insumos aptos para sublimar',
+          'Cómo armar un catálogo irresistible en WhatsApp Business',
+          'Publicidad local para captar pedidos grandes en tu ciudad',
+          'Control de calidad, limpieza y empaquetado de productos frágiles',
+          'Cómo trabajar con seña del 50% y aprobación previa del diseño',
+          'Combinación de sublimación + papelería creativa para eventos',
+          'Organización del taller en 4 metros cuadrados',
+          'Cómo escalar tu taller incorporando estampadora 8 en 1 o DTF',
+          'Plan de 30 días para recuperar la inversión inicial de tus máquinas',
+          'Catálogo final de lanzamiento y certificación EmprendePDF'
+        ])
+      }
+    ];
+
+    const FAQ_DATA = [
+      {
+        q: "¿Cómo recibo los capítulos de los 16 cursos?",
+        a: "Todos los capítulos se descargan en formato PDF real (optimizado para celular y computadora) o podés abrirlos directamente en pantalla. El Capítulo 1 de cada curso es 100% gratis."
+      },
+      {
+        q: "¿Cómo funciona el pago semanal de $5 USD?",
+        a: "No pagás el curso entero por adelantado. Cada semana (7 capítulos nuevos) cuesta solo $5 USD. Pagás por Mercado Pago, Transferencia o PayPal, enviás el comprobante por WhatsApp y recibís tu clave única."
+      },
+      {
+        q: "¿Si cierro la página pierdo mi progreso o mis semanas desbloqueadas?",
+        a: "No. Tu progreso, capítulos completados y semanas desbloqueadas quedan guardados en tu dispositivo automáticamente."
+      },
+      {
+        q: "¿Qué pasa cuando completo los 30 capítulos?",
+        a: "Al marcar los 30 capítulos como completados, se habilita tu Certificado Oficial de Finalización personalizado listo para descargar en PDF."
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      config: {
+        whatsapp: '5492983389710',
+        whatsappDisplay: '+54 9 2983 389710',
+        adminPass: 'admin123',
+        weeklyPrice: 5,
+        maintenance: false
+      },
+      courses: INITIAL_COURSES,
+      userProgress: {},
+      generatedKeys: [
+        {
+          id: 'k-demo-1',
+          date: '2026-12-13',
+          courseId: 'ventas-online',
+          courseName: 'Ventas Online',
+          userName: 'Juan Pérez',
+          userWa: '5491144556677',
+          week: 1,
+          code: 'VENT-7X9K2',
+          status: 'Activa'
+        },
+        {
+          id: 'k-demo-2',
+          date: '2026-12-12',
+          courseId: 'sublimacion-estampado-personalizado',
+          courseName: 'Sublimación y Estampado Personalizado',
+          userName: 'María López',
+          userWa: '5492983441122',
+          week: 2,
+          code: 'SUBL-8M4P1',
+          status: 'Usada'
+        }
+      ],
+      sales: [
+        { id: 'v-1', date: '2026-12-13', user: 'Juan Pérez', courseId: 'ventas-online', courseName: 'Ventas Online', week: 1, amount: 5, method: 'Mercado Pago' },
+        { id: 'v-2', date: '2026-12-13', user: 'Camila Torres', courseId: 'manicura-profesional', courseName: 'Manicura', week: 1, amount: 5, method: 'Transferencia' },
+        { id: 'v-3', date: '2026-12-12', user: 'María López', courseId: 'sublimacion-estampado-personalizado', courseName: 'Sublimación y Estampado Personalizado', week: 2, amount: 5, method: 'Mercado Pago' },
+        { id: 'v-4', date: '2026-12-11', user: 'Lucas Pereyra', courseId: 'diseno-e-impresion-3d', courseName: 'Introducción al diseño e impresión en 3D', week: 3, amount: 5, method: 'PayPal' },
+        { id: 'v-5', date: '2026-12-10', user: 'Valeria Sosa', courseId: 'costura-y-confeccion', courseName: 'Costura', week: 1, amount: 5, method: 'Mercado Pago' }
+      ],
+      users: [
+        { id: 'u-1', name: 'Juan Pérez', wa: '5491144556677', course: 'Ventas Online', week: 'Semana 1', regDate: '2026-12-13', status: 'Activo', expiringSoon: false },
+        { id: 'u-2', name: 'María López', wa: '5492983441122', course: 'Sublimación y Estampado Personalizado', week: 'Semana 2', regDate: '2026-12-05', status: 'Activo', expiringSoon: true },
+        { id: 'u-3', name: 'Lucas Pereyra', wa: '5492235558899', course: 'Introducción al diseño e impresión en 3D', week: 'Semana 3', regDate: '2026-11-28', status: 'Activo', expiringSoon: true },
+        { id: 'u-4', name: 'Camila Torres', wa: '5491166778899', course: 'Manicura', week: 'Semana 1', regDate: '2026-12-13', status: 'Activo', expiringSoon: false }
+      ],
+      coupons: [
+        { id: 'c-1', code: 'EMPRENDE20', discount: 20, expires: '2026-12-31' }
+      ],
+      unlockedTodayCount: 19,
+      darkMode: false
+    };
+
+    let appState = loadState();
+    let currentCategory = 'Todos';
+    let currentSearch = '';
+    let activeCourseId = null;
+    let activeCourseTab = 'contenido';
+    let pendingUnlockContext = null;
+    let isAdminLoggedIn = false;
+    let currentAdminTab = 'dashboard';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_STATE));
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage', e);
+      }
+    }
+
+    /* ========================================================================
+       B. UTILIDADES GENERALES (NOTIFICACIONES, TEMA, WHATSAPP, SEMANAS)
+       ======================================================================== */
+    function showToast(msg, type = 'default') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 3400);
+    }
+
+    function toggleDarkMode() {
+      appState.darkMode = !appState.darkMode;
+      saveState();
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const btn = document.getElementById('themeToggleBtn');
+      if (appState.darkMode) {
+        document.body.classList.add('dark-mode');
+        btn.textContent = '☀️';
+      } else {
+        document.body.classList.remove('dark-mode');
+        btn.textContent = '🌙';
+      }
+    }
+
+    function getWeekForChapter(chapterNum) {
+      if (chapterNum <= 1) return 0;
+      if (chapterNum <= 8) return 1;
+      if (chapterNum <= 15) return 2;
+      if (chapterNum <= 22) return 3;
+      return 4;
+    }
+
+    function getCourseProgress(courseId) {
+      if (!appState.userProgress[courseId]) {
+        appState.userProgress[courseId] = { unlockedWeeks: [], completedChapters: [] };
+      }
+      return appState.userProgress[courseId];
+    }
+
+    function isChapterUnlocked(courseId, chapterNum) {
+      if (chapterNum === 1) return true;
+      const week = getWeekForChapter(chapterNum);
+      const prog = getCourseProgress(courseId);
+      return prog.unlockedWeeks.includes(week);
+    }
+
+    function syncGlobalConfigUI() {
+      const cleanWa = appState.config.whatsapp.replace(/\D/g, '');
+      const waBase = `https://wa.me/${cleanWa}`;
+      document.getElementById('floatingWaBtn').href = `${waBase}?text=${encodeURIComponent('Hola! Tengo una consulta sobre los cursos de EmprendePDF.')}`;
+      document.getElementById('footerWaLink').href = `${waBase}?text=${encodeURIComponent('Hola! Necesito soporte en EmprendePDF.')}`;
+      document.getElementById('maintWaBtn').href = `${waBase}?text=${encodeURIComponent('Hola! Quiero pedir mi clave de acceso en EmprendePDF.')}`;
+
+      document.querySelectorAll('.dynamic-price').forEach(el => {
+        el.textContent = `$${appState.config.weeklyPrice}`;
+      });
+
+      const maintOverlay = document.getElementById('maintenanceOverlay');
+      if (appState.config.maintenance && !isAdminLoggedIn) {
+        maintOverlay.classList.remove('hidden');
+      } else {
+        maintOverlay.classList.add('hidden');
+      }
+    }
+
+    /* ========================================================================
+       C. NAVEGACIÓN ENTRE VISTAS
+       ======================================================================== */
+    function goHome() {
+      activeCourseId = null;
+      document.getElementById('homeView').classList.remove('hidden');
+      document.getElementById('courseDetailView').classList.add('hidden');
+      document.getElementById('adminView').classList.add('hidden');
+      renderHomeCourses();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCourseDetail(courseId) {
+      activeCourseId = courseId;
+      activeCourseTab = 'contenido';
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('adminView').classList.add('hidden');
+      document.getElementById('courseDetailView').classList.remove('hidden');
+      renderCourseDetail();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ========================================================================
+       D. RENDERIZADO DE PÁGINA PRINCIPAL (HOME)
+       ======================================================================== */
+    function renderCategoryPills() {
+      const container = document.getElementById('categoryPills');
+      container.innerHTML = DEFAULT_CATEGORIES.map(cat => `
+        <button class="cat-pill ${currentCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat}')">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      renderCategoryPills();
+      renderHomeCourses();
+    }
+
+    function handleSearch(val) {
+      currentSearch = val.trim().toLowerCase();
+      if (!document.getElementById('homeView').classList.contains('hidden')) {
+        renderHomeCourses();
+      } else {
+        goHome();
+      }
+    }
+
+    function renderHomeCourses() {
+      const grid = document.getElementById('coursesGrid');
+      const activeCourses = appState.courses.filter(c => c.active !== false);
+
+      const filtered = activeCourses.filter(c => {
+        const matchCat = currentCategory === 'Todos' ||
+          c.category.toLowerCase() === currentCategory.toLowerCase();
+        const matchSearch = !currentSearch ||
+          c.title.toLowerCase().includes(currentSearch) ||
+          c.category.toLowerCase().includes(currentSearch) ||
+          c.shortDesc.toLowerCase().includes(currentSearch);
+        return matchCat && matchSearch;
+      });
+
+      document.getElementById('courseCounterLabel').textContent =
+        `Mostrando ${filtered.length} de ${activeCourses.length} cursos completos`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column:1/-1;text-align:center;padding:48px 20px;background:var(--surface);border-radius:16px;border:1px solid var(--border);">
+            <p style="font-size:1.1rem;font-weight:700;margin-bottom:8px;">No encontramos cursos con "${currentSearch}"</p>
+            <button class="btn btn-primary btn-sm" onclick="currentCategory='Todos';currentSearch='';document.getElementById('globalSearchInput').value='';renderCategoryPills();renderHomeCourses();">Ver todos los cursos</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(course => {
+        const prog = getCourseProgress(course.id);
+        const completedCount = prog.completedChapters.length;
+        const pct = Math.round((completedCount / 30) * 100);
+        const price = course.price || appState.config.weeklyPrice;
+
+        return `
+          <article class="course-card ${course.featured ? 'featured-card' : ''}">
+            <div class="course-thumb">
+              <img src="${course.image}" alt="${course.title}" loading="lazy">
+              <span class="badge-rubro">${course.category}</span>
+              ${course.bestseller ? '<span class="badge-bestseller">🔥 MÁS VENDIDO</span>' : ''}
+              ${course.featured ? '<span class="badge-featured-top">⭐ DESTACADO N° 1</span>' : ''}
+            </div>
+            <div class="course-body">
+              <h3 class="course-title">${course.title}</h3>
+              <p class="course-short-desc">${course.shortDesc}</p>
+
+              <div class="course-meta">
+                <span class="rating-stars">★ ${course.rating} <span style="color:var(--text-muted);font-weight:500;">(${course.reviews} reseñas)</span></span>
+                <span>📄 30 capítulos • 30 días</span>
+              </div>
+
+              ${completedCount > 0 ? `
+                <div class="progress-mini-wrap">
+                  <div class="progress-mini-label">
+                    <span>Tu progreso: Cap. ${completedCount}/30</span>
+                    <span>${pct}%</span>
+                  </div>
+                  <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="course-pricing">
+                <span class="price-free-tag">Capítulo 1 GRATIS</span>
+                <span class="price-weekly">$${price} <small>/ semana</small></span>
+              </div>
+
+              <button class="btn btn-primary" style="width:100%;" onclick="openCourseDetail('${course.id}')">
+                Ver curso completo
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderFAQ() {
+      const container = document.getElementById('faqList');
+      container.innerHTML = FAQ_DATA.map((item, idx) => `
+        <div class="faq-item" id="faq-${idx}">
+          <button class="faq-question" onclick="document.getElementById('faq-${idx}').classList.toggle('open')">
+            <span>${item.q}</span>
+            <span style="color:var(--primary);font-size:1.2rem;">+</span>
+          </button>
+          <div class="faq-answer">${item.a}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ========================================================================
+       E. PÁGINA INTERNA DEL CURSO Y SISTEMA DE DESBLOQUEO SEMANAL
+       ======================================================================== */
+    function renderCourseDetail() {
+      const course = appState.courses.find(c => c.id === activeCourseId);
+      if (!course) return goHome();
+
+      const prog = getCourseProgress(course.id);
+      const completedCount = prog.completedChapters.length;
+      const pct = Math.round((completedCount / 30) * 100);
+      const currentCap = Math.min(30, completedCount + 1);
+      const price = course.price || appState.config.weeklyPrice;
+
+      const container = document.getElementById('courseDetailContainer');
+      container.innerHTML = `
+        <div class="back-link" onclick="goHome()">← Volver a los 16 cursos</div>
+
+        <div class="course-hero-detail">
+          <div>
+            <span class="hero-pill">${course.featured ? '⭐ DESTACADO • ' : ''}${course.category} • 30 Capítulos en PDF</span>
+            <h1 style="font-size:clamp(1.6rem,3vw,2.25rem);font-weight:900;margin-bottom:10px;">${course.title}</h1>
+            <p style="color:var(--text-muted);margin-bottom:16px;">${course.fullDesc}</p>
+
+            <h3 style="font-size:1rem;font-weight:800;">¿Qué vas a aprender?</h3>
+            <div class="learn-grid">
+              ${(course.learnPoints || []).map(pt => `
+                <div class="learn-item"><span class="check">✓</span><span>${pt}</span></div>
+              `).join('')}
+            </div>
+
+            <div class="includes-box">
+              <strong style="font-size:0.9rem;">📦 Qué incluye este programa completo:</strong>
+              <ul class="includes-list">
+                <li>✓ 30 capítulos en PDF descargable</li>
+                <li>✓ Guías prácticas paso a paso</li>
+                <li>✓ Lista de materiales e insumos</li>
+                <li>✓ Lista de herramientas clave</li>
+                <li>✓ Cómo calcular costos y precios</li>
+                <li>✓ Cómo conseguir tus primeros clientes</li>
+              </ul>
+            </div>
+
+            <div class="instructor-box">
+              <img src="${course.instructorAvatar}" alt="${course.instructor}">
+              <div>
+                <div style="font-weight:800;">${course.instructor}</div>
+                <div style="font-size:0.84rem;color:var(--text-muted);">Experto en el rubro con 10 años de trayectoria</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <img src="${course.image}" alt="${course.title}" class="course-cover-large">
+            <div style="background:var(--surface-alt);padding:18px;border-radius:16px;border:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span class="price-free-tag">Capítulo 1 GRATIS</span>
+                <span style="font-size:1.3rem;font-weight:900;">$${price} USD <small style="font-size:0.8rem;font-weight:500;">/ semana</small></span>
+              </div>
+              <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:14px;">
+                Empezá hoy sin pagar nada. Desbloqueá semana a semana a medida que avanzás.
+              </p>
+              <button class="btn btn-primary" style="width:100%;" onclick="openChapterReader('${course.id}', 1)">
+                📖 Leer y Descargar Capítulo 1 Gratis
+              </button>
+              ${completedCount === 30 ? `
+                <button class="btn btn-whatsapp" style="width:100%;margin-top:10px;" onclick="openCertificateModal('${course.id}')">
+                  🎓 Ver mi Certificado Final
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de progreso personal -->
+        <div class="progress-panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:1rem;">📊 Vas en el Capítulo ${currentCap} de 30 - ${pct}% completado</strong>
+            <span style="font-size:0.85rem;color:var(--text-muted);">${completedCount} de 30 capítulos completados</span>
+          </div>
+          <div class="progress-bar-bg" style="height:11px;">
+            <div class="progress-bar-fill" style="width:${pct}%"></div>
+          </div>
+        </div>
+
+        <!-- Pestañas -->
+        <div class="tabs-bar">
+          <button class="tab-btn ${activeCourseTab === 'contenido' ? 'active' : ''}" onclick="switchCourseTab('contenido')">Contenido (30 Capítulos)</button>
+          <button class="tab-btn ${activeCourseTab === 'reseñas' ? 'active' : ''}" onclick="switchCourseTab('reseñas')">Reseñas (${course.reviews})</button>
+          <button class="tab-btn ${activeCourseTab === 'preguntas' ? 'active' : ''}" onclick="switchCourseTab('preguntas')">Preguntas</button>
+        </div>
+
+        <div id="courseTabPanel"></div>
+      `;
+
+      renderCourseTabPanel(course);
+    }
+
+    function switchCourseTab(tab) {
+      activeCourseTab = tab;
+      renderCourseDetail();
+    }
+
+    function renderCourseTabPanel(course) {
+      const panel = document.getElementById('courseTabPanel');
+      const prog = getCourseProgress(course.id);
+      const price = course.price || appState.config.weeklyPrice;
+
+      if (activeCourseTab === 'reseñas') {
+        panel.innerHTML = `
+          <div class="testimonials-grid">
+            <div class="testimonial-card">
+              <strong>★★★★★ Excelente explicación paso a paso</strong>
+              <p style="font-size:0.9rem;color:var(--text-muted);margin-top:6px;">"Los PDFs van directo al grano, sin vueltas. Pude aplicar las técnicas en mi casa desde la primera semana." — <em>Carla M.</em></p>
+            </div>
+            <div class="testimonial-card">
+              <strong>★★★★★ Muy práctico y rentable</strong>
+              <p style="font-size:0.9rem;color:var(--text-muted);margin-top:6px;">"Lo mejor es la lista de materiales y cómo calcular los precios para no perder plata." — <em>Fernando R.</em></p>
+            </div>
+            <div class="testimonial-card">
+              <strong>★★★★★ Vale cada centavo</strong>
+              <p style="font-size:0.9rem;color:var(--text-muted);margin-top:6px;">"Con mi primer cliente recuperé lo que pagué por todas las semanas del curso." — <em>Andrea G.</em></p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (activeCourseTab === 'preguntas') {
+        panel.innerHTML = `
+          <div class="admin-panel-card">
+            <h3 style="margin-bottom:10px;">¿Tenés dudas sobre el curso de ${course.title}?</h3>
+            <p style="color:var(--text-muted);font-size:0.92rem;margin-bottom:16px;">Escribinos directo por WhatsApp y te asesoramos sobre herramientas, materiales o desbloqueo de semanas.</p>
+            <a href="https://wa.me/${appState.config.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent('Hola! Tengo una consulta sobre el curso de ' + course.title)}" target="_blank" class="btn btn-whatsapp">
+              💬 Hacer una pregunta por WhatsApp
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      const weekHeaders = {
+        0: { title: '🎁 Introducción Gratuita (Día 1)', range: [1, 1] },
+        1: { title: `📅 Semana 1 — Capítulos 2 al 8 ($${price} USD)`, range: [2, 8] },
+        2: { title: `📅 Semana 2 — Capítulos 9 al 15 ($${price} USD)`, range: [9, 15] },
+        3: { title: `📅 Semana 3 — Capítulos 16 al 22 ($${price} USD)`, range: [16, 22] },
+        4: { title: `📅 Semana 4 — Capítulos 23 al 30 ($${price} USD)`, range: [23, 30] }
+      };
+
+      let html = '';
+      [0, 1, 2, 3, 4].forEach(weekNum => {
+        const info = weekHeaders[weekNum];
+        const isWeekUnlocked = weekNum === 0 || prog.unlockedWeeks.includes(weekNum);
+
+        html += `
+          <div class="week-group-header">
+            <span>${info.title}</span>
+            ${weekNum > 0 ? (
+              isWeekUnlocked
+                ? `<span class="status-pill status-unlocked">✓ SEMANA ${weekNum} DESBLOQUEADA</span>`
+                : `<button class="btn btn-primary btn-sm" onclick="openUnlockModal('${course.id}', ${weekNum}, ${info.range[0]})">🔓 Desbloquear Semana ${weekNum}</button>`
+            ) : `<span class="status-pill status-free">ACCESO LIBRE</span>`}
+          </div>
+        `;
+
+        const weekChapters = course.chapters.filter(ch => ch.number >= info.range[0] && ch.number <= info.range[1]);
+        weekChapters.forEach(ch => {
+          const unlocked = isChapterUnlocked(course.id, ch.number);
+          const completed = prog.completedChapters.includes(ch.number);
+
+          html += `
+            <div class="chapter-row ${unlocked ? 'unlocked' : 'locked'}" oncopy="handleBlockedCopyAttempt(event, ${unlocked})">
+              <div class="chapter-info">
+                <div class="chapter-num">${ch.number}</div>
+                <div>
+                  <div style="font-weight:700;font-size:0.96rem;">
+                    ${unlocked ? '' : '🔒 '}Capítulo ${ch.number}: ${ch.title}
+                  </div>
+                  <div class="chapter-meta-sub">⏱️ ${ch.duration} • 📄 ${ch.pages} páginas PDF</div>
+                </div>
+              </div>
+
+              <div class="chapter-actions">
+                ${ch.number === 1
+                  ? `<span class="status-pill status-free">GRATIS</span>`
+                  : unlocked
+                    ? `<span class="status-pill status-unlocked">DESBLOQUEADO</span>`
+                    : `<span class="status-pill status-locked">🔒 BLOQUEADO</span>`
+                }
+
+                ${unlocked ? `
+                  <button class="btn btn-primary btn-sm" onclick="openChapterReader('${course.id}', ${ch.number})">
+                    ${ch.number === 1 ? 'Leer gratis' : 'Leer PDF'}
+                  </button>
+                  <button class="btn ${completed ? 'btn-whatsapp' : 'btn-outline'} btn-sm" onclick="toggleCompleteChapter('${course.id}', ${ch.number})">
+                    ${completed ? '✓ Completado' : 'Marcar como completado'}
+                  </button>
+                ` : `
+                  <button class="btn btn-outline btn-sm" onclick="openUnlockModal('${course.id}', ${weekNum}, ${ch.number})">
+                    Desbloquear
+                  </button>
+                `}
+              </div>
+            </div>
+          `;
+        });
+      });
+
+      panel.innerHTML = html;
+    }
+
+    function handleBlockedCopyAttempt(e, isUnlocked) {
+      if (!isUnlocked) {
+        e.preventDefault();
+        showToast('⚠️ Este PDF está bloqueado. Desbloqueá la semana para leer y descargar.', 'danger');
+      }
+    }
+
+    function toggleCompleteChapter(courseId, chapterNum) {
+      const prog = getCourseProgress(courseId);
+      const idx = prog.completedChapters.indexOf(chapterNum);
+      if (idx === -1) {
+        prog.completedChapters.push(chapterNum);
+        showToast(`✓ Capítulo ${chapterNum} marcado como completado`, 'success');
+      } else {
+        prog.completedChapters.splice(idx, 1);
+      }
+      saveState();
+      renderCourseDetail();
+
+      if (prog.completedChapters.length === 30) {
+        openCertificateModal(courseId);
+      }
+    }
+
+    /* ========================================================================
+       F. MODAL DE DESBLOQUEO Y VALIDACIÓN DE PALABRA CLAVE
+       ======================================================================== */
+    function openUnlockModal(courseId, week, chapterNumber) {
+      const course = appState.courses.find(c => c.id === courseId);
+      if (!course) return;
+
+      const price = course.price || appState.config.weeklyPrice;
+      pendingUnlockContext = { courseId, week, chapterNumber };
+
+      document.getElementById('unlockModalDesc').innerHTML =
+        `Estás en la <strong>Semana ${week}</strong> del curso <strong>${course.title}</strong>. Para seguir aprendiendo, pagá <strong>$${price}</strong> y enviá tu comprobante.`;
+
+      const cleanWa = appState.config.whatsapp.replace(/\D/g, '');
+      const waMsg = `Hola! Quiero desbloquear la Semana ${week} del curso de ${course.title}. Te mando el comprobante de los $${price}.`;
+      document.getElementById('unlockWaBtn').href = `https://wa.me/${cleanWa}?text=${encodeURIComponent(waMsg)}`;
+
+      document.getElementById('unlockKeyInput').value = '';
+      document.getElementById('unlockFeedback').innerHTML = '';
+      document.getElementById('unlockModal').classList.remove('hidden');
+    }
+
+    function submitUnlockKey() {
+      if (!pendingUnlockContext) return;
+      const { courseId, week } = pendingUnlockContext;
+      const course = appState.courses.find(c => c.id === courseId);
+      const rawCode = document.getElementById('unlockKeyInput').value.trim().toUpperCase();
+      const feedback = document.getElementById('unlockFeedback');
+
+      if (!rawCode) {
+        feedback.innerHTML = `<div class="alert-error">Palabra clave incorrecta, pedila por WhatsApp</div>`;
+        return;
+      }
+
+      const matchedKey = appState.generatedKeys.find(k =>
+        k.code.toUpperCase() === rawCode &&
+        k.courseId === courseId &&
+        Number(k.week) === Number(week) &&
+        k.status !== 'Vencida'
+      );
+
+      const demoMasterCode = `${course.prefix}-SEM${week}`;
+      const isValidDemo = rawCode === demoMasterCode;
+
+      if (!matchedKey && !isValidDemo) {
+        feedback.innerHTML = `<div class="alert-error">Palabra clave incorrecta, pedila por WhatsApp</div>`;
+        return;
+      }
+
+      if (matchedKey) {
+        if (matchedKey.status === 'Usada') {
+          feedback.innerHTML = `<div class="alert-error">Esta clave ya fue utilizada. Pedí una nueva por WhatsApp.</div>`;
+          return;
+        }
+        matchedKey.status = 'Usada';
+      }
+
+      const prog = getCourseProgress(courseId);
+      if (!prog.unlockedWeeks.includes(week)) {
+        prog.unlockedWeeks.push(week);
+      }
+      appState.unlockedTodayCount = (appState.unlockedTodayCount || 0) + 1;
+      saveState();
+
+      feedback.innerHTML = `<div class="alert-success">🎉 ¡Felicitaciones! Semana ${week} desbloqueada</div>`;
+      showToast(`🎉 ¡Semana ${week} desbloqueada!`, 'success');
+
+      setTimeout(() => {
+        closeModal('unlockModal');
+        renderCourseDetail();
+        renderHomeCourses();
+      }, 1100);
+    }
+
+    /* ========================================================================
+       G. LECTOR PDF INTEGRADO Y GENERACIÓN REAL CON JSPDF
+       ======================================================================== */
+    function openChapterReader(courseId, chapterNum) {
+      const course = appState.courses.find(c => c.id === courseId);
+      if (!course) return;
+
+      if (!isChapterUnlocked(courseId, chapterNum)) {
+        openUnlockModal(courseId, getWeekForChapter(chapterNum), chapterNum);
+        return;
+      }
+
+      const chapter = course.chapters.find(c => c.number === chapterNum);
+      const prog = getCourseProgress(courseId);
+      const isCompleted = prog.completedChapters.includes(chapterNum);
+
+      document.getElementById('readerModalContent').innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+          <span class="status-pill status-unlocked">PDF OFICIAL • CAPÍTULO ${chapter.number} DE 30</span>
+          <span style="font-size:0.82rem;color:var(--text-muted);">${chapter.pages} páginas • ${chapter.duration}</span>
+        </div>
+        <h2 style="font-size:1.4rem;font-weight:900;margin-bottom:10px;">${chapter.title}</h2>
+
+        <div class="pdf-reader-sheet" oncopy="event.preventDefault();showToast('Usá el botón Descargar PDF para guardar tu copia personal.','danger');">
+          <div style="display:flex;justify-content:space-between;border-bottom:2px solid #FF6B00;padding-bottom:10px;margin-bottom:16px;">
+            <strong style="color:#FF6B00;">EmprendePDF • ${course.title}</strong>
+            <span>Día ${chapter.number} / 30</span>
+          </div>
+          <h3 style="margin-bottom:10px;">1. Objetivo práctico del día</h3>
+          <p style="margin-bottom:14px;">En este capítulo vas a dominar <strong>${chapter.title.toLowerCase()}</strong> dentro del programa de <strong>${course.title}</strong>. Seguí cada paso en orden para lograr un resultado comercial listo para ofrecer a tus primeros clientes.</p>
+          <h3 style="margin-bottom:10px;">2. Materiales, herramientas y costos</h3>
+          <ul style="margin-left:20px;margin-bottom:14px;">
+            <li>Elementos esenciales de ${course.category} detallados en la guía</li>
+            <li>Insumos medidos para realizar tu primera muestra o servicio hoy mismo</li>
+            <li>Fórmula práctica de presupuesto y margen de ganancia (+100%)</li>
+          </ul>
+          <h3 style="margin-bottom:10px;">3. Acción comercial recomendada hoy</h3>
+          <p>Documentá el proceso con 3 fotos claras desde tu celular y publicalas en tus estados de WhatsApp e Instagram con el mensaje modelo incluido al final del PDF descargable.</p>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="downloadSimulatedChapterPDF('${course.id}', ${chapter.number}, false)">
+              ⬇️ Descargar PDF (Capítulo ${chapter.number})
+            </button>
+            <button class="btn btn-outline" onclick="downloadSimulatedChapterPDF('${course.id}', ${chapter.number}, true)">
+              🖨️ Abrir / Imprimir PDF
+            </button>
+          </div>
+          <button class="btn ${isCompleted ? 'btn-whatsapp' : 'btn-outline'}" onclick="toggleCompleteChapter('${course.id}', ${chapter.number});openChapterReader('${course.id}', ${chapter.number});">
+            ${isCompleted ? '✓ Capítulo Completado' : 'Marcar como completado'}
+          </button>
+        </div>
+      `;
+
+      document.getElementById('readerModal').classList.remove('hidden');
+    }
+
+    function buildChapterPDFDocument(course, chapter) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 18;
+      const contentWidth = pageWidth - margin * 2;
+
+      doc.setFillColor(255, 107, 0);
+      doc.rect(0, 0, pageWidth, 34, 'F');
+
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(margin, 7, 16, 20, 2.5, 2.5, 'F');
+      doc.setTextColor(255, 107, 0);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.text('PDF', margin + 8, 19, { align: 'center' });
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(17);
+      doc.text('EmprendePDF', margin + 21, 16);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.text(`Rubro: ${course.category}  •  Día ${chapter.number} de 30  •  ${chapter.pages} páginas`, margin + 21, 24);
+
+      let y = 46;
+      doc.setTextColor(255, 107, 0);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.text(`CURSO: ${course.title.toUpperCase()}`, margin, y);
+
+      y += 8;
+      doc.setTextColor(17, 17, 17);
+      doc.setFontSize(18);
+      const titleLines = doc.splitTextToSize(`Capítulo ${chapter.number}: ${chapter.title}`, contentWidth);
+      doc.text(titleLines, margin, y);
+      y += titleLines.length * 8 + 4;
+
+      doc.setDrawColor(255, 107, 0);
+      doc.setLineWidth(0.8);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 10;
+
+      doc.setFontSize(13);
+      doc.setTextColor(17, 17, 17);
+      doc.text('1. Objetivo práctico del día', margin, y);
+      y += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(60, 60, 60);
+      const sec1 = doc.splitTextToSize(
+        `En esta jornada vas a dominar ${chapter.title.toLowerCase()} aplicado al programa de ${course.title}. ` +
+        `La metodología EmprendePDF está diseñada para que apliques cada paso en tu casa con herramientas accesibles y obtengas un resultado comercial listo para vender.`,
+        contentWidth
+      );
+      doc.text(sec1, margin, y);
+      y += sec1.length * 5.5 + 8;
+
+      doc.setFillColor(255, 242, 232);
+      doc.setDrawColor(255, 107, 0);
+      doc.setLineWidth(0.4);
+      doc.roundedRect(margin, y, contentWidth, 44, 3, 3, 'FD');
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11.5);
+      doc.setTextColor(255, 107, 0);
+      doc.text('2. Materiales, herramientas y costos clave', margin + 6, y + 8);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.setTextColor(30, 30, 30);
+      doc.text(`• Kit esencial de ${course.category} preparado sobre tu área de trabajo.`, margin + 6, y + 16);
+      doc.text('• Insumos medidos para producir 1 unidad muestra o servicio sin desperdicio.', margin + 6, y + 23);
+      doc.text('• Fórmula de precio: Costo de materiales x 2.5 + mano de obra por hora.', margin + 6, y + 30);
+      doc.text('• Tiempo estimado de lectura y práctica hoy: ' + chapter.duration + '.', margin + 6, y + 37);
+      y += 54;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.setTextColor(17, 17, 17);
+      doc.text('3. Ejecución paso a paso y control de calidad', margin, y);
+      y += 6;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10.5);
+      doc.setTextColor(60, 60, 60);
+      const sec3 = doc.splitTextToSize(
+        `Paso A: Verificá medidas, seguridad y estado de tus herramientas antes de comenzar.\n` +
+        `Paso B: Ejecutá el procedimiento principal siguiendo las técnicas exactas del capítulo.\n` +
+        `Paso C: Revisá terminaciones, limpieza y presentación final antes de fotografiar el trabajo.`,
+        contentWidth
+      );
+      doc.text(sec3, margin, y);
+      y += sec3.length * 6 + 8;
+
+      doc.setFillColor(240, 253, 244);
+      doc.setDrawColor(22, 163, 74);
+      doc.roundedRect(margin, y, contentWidth, 32, 3, 3, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(22, 163, 74);
+      doc.text('4. Acción comercial para conseguir clientes hoy', margin + 6, y + 8);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.8);
+      doc.setTextColor(30, 30, 30);
+      const sec4 = doc.splitTextToSize(
+        'Sacá 3 fotos con luz natural del resultado final y subilas a tus estados de WhatsApp, Instagram y Facebook Marketplace indicando entrega inmediata o por pedido.',
+        contentWidth - 12
+      );
+      doc.text(sec4, margin + 6, y + 15);
+
+      doc.setDrawColor(225, 225, 225);
+      doc.line(margin, pageHeight - 16, pageWidth - margin, pageHeight - 16);
+      doc.setFontSize(8.5);
+      doc.setTextColor(120, 120, 120);
+      doc.text(`© 2026 EmprendePDF • Instructor: ${course.instructor} • Material exclusivo del alumno`, margin, pageHeight - 10);
+      doc.text(`Página 1 de ${chapter.pages}`, pageWidth - margin, pageHeight - 10, { align: 'right' });
+
+      return doc;
+    }
+
+    function downloadSimulatedChapterPDF(courseId, capNum, openInWindow = false) {
+      const course = appState.courses.find(c => c.id === courseId);
+      if (!course) return;
+      const chapter = course.chapters.find(ch => ch.number === capNum);
+      if (!chapter) return;
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('⚠️ Cargando generador PDF, intentá nuevamente en un segundo...', 'danger');
+        return;
+      }
+
+      try {
+        const doc = buildChapterPDFDocument(course, chapter);
+        const fileName = `EmprendePDF-Cap${capNum}-${course.title.replace(/\s+/g, '_')}.pdf`;
+
+        if (openInWindow) {
+          doc.autoPrint();
+          const blobUrl = doc.output('bloburl');
+          window.open(blobUrl, '_blank');
+          showToast(`🖨️ Abriendo Capítulo ${capNum} para ver o imprimir`, 'success');
+        } else {
+          doc.save(fileName);
+          showToast(`📄 PDF real descargado: Capítulo ${capNum}`, 'success');
+        }
+      } catch (err) {
+        console.error('Error al generar PDF:', err);
+        showToast('⚠️ Tu navegador bloqueó la descarga directa. Usá el botón "Abrir / Imprimir PDF".', 'danger');
+      }
+    }
+
+    /* ========================================================================
+       H. MIS CURSOS Y CERTIFICADO FINAL
+       ======================================================================== */
+    function openMyCoursesModal() {
+      const list = document.getElementById('myCoursesList');
+      const entries = Object.keys(appState.userProgress).filter(id => {
+        const p = appState.userProgress[id];
+        return (p.unlockedWeeks && p.unlockedWeeks.length > 0) || (p.completedChapters && p.completedChapters.length > 0);
+      });
+
+      if (entries.length === 0) {
+        list.innerHTML = `
+          <div style="text-align:center;padding:30px 16px;background:var(--surface-alt);border-radius:14px;">
+            <p style="font-weight:700;margin-bottom:8px;">Todavía no empezaste ningún curso.</p>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:16px;">Elegí cualquiera de nuestros 16 cursos y descargá tu primer capítulo gratis.</p>
+            <button class="btn btn-primary" onclick="closeModal('myCoursesModal');goHome();">Explorar cursos</button>
+          </div>
+        `;
+      } else {
+        list.innerHTML = entries.map(id => {
+          const course = appState.courses.find(c => c.id === id);
+          if (!course) return '';
+          const prog = getCourseProgress(id);
+          const pct = Math.round((prog.completedChapters.length / 30) * 100);
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border:1px solid var(--border);border-radius:14px;margin-bottom:10px;flex-wrap:wrap;">
+              <div>
+                <strong>${course.title}</strong>
+                <div style="font-size:0.82rem;color:var(--text-muted);">
+                  Progreso: ${prog.completedChapters.length}/30 capítulos (${pct}%) • Semanas activas: ${prog.unlockedWeeks.length > 0 ? prog.unlockedWeeks.join(', ') : 'Solo Cap. 1 Gratis'}
+                </div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="closeModal('myCoursesModal');openCourseDetail('${course.id}');">Continuar</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('myCoursesModal').classList.remove('hidden');
+    }
+
+    let certCourseTitle = '';
+    function openCertificateModal(courseId) {
+      const course = appState.courses.find(c => c.id === courseId);
+      if (!course) return;
+      certCourseTitle = course.title;
+      document.getElementById('certCongratsTitle').textContent = `🎓 ¡Felicitaciones! Completaste el curso de ${course.title}`;
+      updateCertificatePreview();
+      document.getElementById('certificateModal').classList.remove('hidden');
+    }
+
+    function updateCertificatePreview() {
+      const studentName = document.getElementById('certStudentName').value.trim() || 'ALUMNO/A EMPRENDEPDF';
+      document.getElementById('certificatePreviewBox').innerHTML = `
+        <div style="font-size:0.85rem;font-weight:800;color:#FF6B00;letter-spacing:2px;">CERTIFICADO OFICIAL EMPRENDEPDF</div>
+        <h3 style="font-size:1.6rem;font-weight:900;margin:12px 0;">${studentName.toUpperCase()}</h3>
+        <p style="font-size:0.95rem;color:#444;max-width:520px;margin:0 auto 14px;">
+          Ha completado satisfactoriamente los 30 capítulos prácticos del programa profesional de
+          <strong>${certCourseTitle}</strong>.
+        </p>
+        <div style="font-size:0.8rem;color:#666;">Emitido en 2026 • EmprendePDF Academia de Oficios</div>
+      `;
+    }
+
+    function downloadSimulatedCertificate(openInWindow = false) {
+      const studentName = (document.getElementById('certStudentName').value.trim() || 'ALUMNO/A EMPRENDEPDF').toUpperCase();
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('⚠️ Cargando generador PDF, intentá nuevamente...', 'danger');
+        return;
+      }
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const w = doc.internal.pageSize.getWidth();
+        const h = doc.internal.pageSize.getHeight();
+
+        doc.setFillColor(255, 250, 245);
+        doc.rect(0, 0, w, h, 'F');
+
+        doc.setDrawColor(255, 107, 0);
+        doc.setLineWidth(2.2);
+        doc.rect(10, 10, w - 20, h - 20);
+
+        doc.setDrawColor(17, 17, 17);
+        doc.setLineWidth(0.6);
+        doc.rect(14, 14, w - 28, h - 28);
+
+        doc.setFillColor(255, 107, 0);
+        doc.roundedRect(w / 2 - 28, 22, 56, 11, 3, 3, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text('EMPRENDEPDF ACADEMIA', w / 2, 29.2, { align: 'center' });
+
+        doc.setTextColor(17, 17, 17);
+        doc.setFontSize(28);
+        doc.text('CERTIFICADO DE FINALIZACIÓN', w / 2, 52, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(13);
+        doc.setTextColor(90, 90, 90);
+        doc.text('Se otorga el presente reconocimiento oficial a:', w / 2, 66, { align: 'center' });
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(26);
+        doc.setTextColor(255, 107, 0);
+        doc.text(studentName, w / 2, 84, { align: 'center' });
+
+        doc.setDrawColor(200, 200, 200);
+        doc.setLineWidth(0.5);
+        doc.line(w / 2 - 75, 88, w / 2 + 75, 88);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(13);
+        doc.setTextColor(50, 50, 50);
+        doc.text('Por haber completado satisfactoriamente los 30 capítulos prácticos del curso:', w / 2, 102, { align: 'center' });
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        doc.setTextColor(17, 17, 17);
+        doc.text(certCourseTitle, w / 2, 115, { align: 'center' });
+
+        const todayStr = new Date().toLocaleDateString('es-AR', { year: 'numeric', month: 'long', day: 'numeric' });
+        doc.setDrawColor(17, 17, 17);
+        doc.line(42, 162, 112, 162);
+        doc.line(w - 112, 162, w - 42, 162);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text('Dirección Académica EmprendePDF', 77, 168, { align: 'center' });
+        doc.text(`Emitido el ${todayStr}`, w - 77, 168, { align: 'center' });
+
+        doc.setFillColor(255, 107, 0);
+        doc.circle(w / 2, 158, 14, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(8);
+        doc.text('30 DÍAS', w / 2, 157, { align: 'center' });
+        doc.text('APROBADO', w / 2, 162, { align: 'center' });
+
+        const fileName = `Certificado-${certCourseTitle.replace(/\s+/g, '_')}.pdf`;
+        if (openInWindow) {
+          doc.autoPrint();
+          window.open(doc.output('bloburl'), '_blank');
+          showToast('🖨️ Abriendo Certificado en nueva ventana', 'success');
+        } else {
+          doc.save(fileName);
+          showToast('🎓 Certificado PDF real descargado con éxito', 'success');
+        }
+      } catch (err) {
+        console.error('Error al generar certificado PDF:', err);
+        showToast('⚠️ Usá el botón "Abrir / Imprimir PDF" para guardar tu certificado.', 'danger');
+      }
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    /* ========================================================================
+       I. PANEL DE ADMINISTRADOR COMPLETO (ENGRANAJE)
+       ======================================================================== */
+    function openAdminLogin() {
+      if (isAdminLoggedIn) {
+        enterAdminPanel();
+        return;
+      }
+      document.getElementById('adminPassInput').value = '';
+      document.getElementById('adminLoginError').innerHTML = '';
+      document.getElementById('adminLoginModal').classList.remove('hidden');
+    }
+
+    function verifyAdminLogin() {
+      const pass = document.getElementById('adminPassInput').value;
+      if (pass === appState.config.adminPass) {
+        isAdminLoggedIn = true;
+        closeModal('adminLoginModal');
+        syncGlobalConfigUI();
+        enterAdminPanel();
+        showToast('⚙️ Bienvenido al Panel Administrador', 'success');
+      } else {
+        document.getElementById('adminLoginError').innerHTML =
+          `<div class="alert-error">Clave de administrador incorrecta.</div>`;
+      }
+    }
+
+    function enterAdminPanel() {
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('courseDetailView').classList.add('hidden');
+      document.getElementById('adminView').classList.remove('hidden');
+      switchAdminTab(currentAdminTab);
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      syncGlobalConfigUI();
+      goHome();
+      showToast('Sesión de administrador cerrada');
+    }
+
+    function switchAdminTab(tab) {
+      currentAdminTab = tab;
+      document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      renderAdminTabContent();
+    }
+
+    function renderAdminTabContent() {
+      const main = document.getElementById('adminMainContent');
+
+      if (currentAdminTab === 'dashboard') {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const salesToday = appState.sales.filter(s => s.date === todayStr).reduce((acc, s) => acc + Number(s.amount), 0);
+        const salesMonth = appState.sales.reduce((acc, s) => acc + Number(s.amount), 0);
+        const activeStudents = appState.users.length;
+        const keysCount = appState.generatedKeys.length;
+        const expiringUsers = appState.users.filter(u => u.expiringSoon);
+
+        const weekBars = [
+          { day: 'Lun', val: 35 },
+          { day: 'Mar', val: 50 },
+          { day: 'Mié', val: 45 },
+          { day: 'Jue', val: 65 },
+          { day: 'Vie', val: 80 },
+          { day: 'Sáb', val: 95 },
+          { day: 'Dom', val: Math.max(55, salesToday) }
+        ];
+
+        main.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;">
+            <h2 style="font-size:1.6rem;font-weight:900;">Dashboard General</h2>
+            <div style="background:var(--primary-soft);color:var(--primary);font-weight:800;padding:8px 16px;border-radius:999px;font-size:0.88rem;">
+              🔥 Hoy ya se desbloquearon ${appState.unlockedTodayCount || 19} semanas
+            </div>
+          </div>
+
+          <div class="admin-kpi-grid">
+            <div class="kpi-card"><span>Ventas hoy</span><strong>$${salesToday} USD</strong></div>
+            <div class="kpi-card"><span>Ventas del mes</span><strong>$${salesMonth} USD</strong></div>
+            <div class="kpi-card"><span>Alumnos activos</span><strong>${activeStudents}</strong></div>
+            <div class="kpi-card"><span>Claves generadas</span><strong>${keysCount}</strong></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:20px;">
+            <div class="admin-panel-card">
+              <h3 style="margin-bottom:6px;">📊 Ventas últimos 7 días (USD)</h3>
+              <div class="bar-chart">
+                ${weekBars.map(b => `
+                  <div class="bar-col">
+                    <span class="bar-val">$${b.val}</span>
+                    <div class="bar-fill" style="height:${Math.min(100, b.val)}%;"></div>
+                    <span class="bar-lbl">${b.day}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="admin-panel-card">
+              <h3 style="margin-bottom:12px;">⏳ Alumnos por vencer su semana</h3>
+              ${expiringUsers.length === 0 ? '<p style="color:var(--text-muted);">Sin vencimientos próximos.</p>' : expiringUsers.map(u => `
+                <div style="padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div>
+                    <strong style="font-size:0.9rem;">${u.name}</strong>
+                    <div style="font-size:0.78rem;color:var(--text-muted);">${u.course} (${u.week})</div>
+                  </div>
+                  <a href="https://wa.me/${u.wa}?text=${encodeURIComponent('Hola ' + u.name + '! Tu semana en EmprendePDF está por vencer. ¿Querés desbloquear la siguiente semana por $' + appState.config.weeklyPrice + '?')}" target="_blank" class="btn btn-whatsapp btn-sm">Recordar</a>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="admin-panel-card">
+            <h3 style="margin-bottom:12px;">Últimas 5 ventas</h3>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Fecha</th><th>Usuario</th><th>Curso</th><th>Semana</th><th>Monto</th><th>Método</th></tr></thead>
+                <tbody>
+                  ${appState.sales.slice(0, 5).map(s => `
+                    <tr>
+                      <td>${s.date}</td>
+                      <td><strong>${s.user}</strong></td>
+                      <td>${s.courseName}</td>
+                      <td>Semana ${s.week}</td>
+                      <td><strong>$${s.amount}</strong></td>
+                      <td>${s.method}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      if (currentAdminTab === 'cursos') {
+        main.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+            <h2 style="font-size:1.6rem;font-weight:900;">Gestión de Cursos (${appState.courses.length})</h2>
+            <button class="btn btn-primary" onclick="openAdminAddCourseModal()">+ Agregar curso nuevo</button>
+          </div>
+
+          <div class="admin-panel-card table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Foto</th><th>Nombre</th><th>Rubro</th><th>Precio sem.</th><th>Capítulos</th><th>Estado</th><th>Acciones</th></tr>
+              </thead>
+              <tbody>
+                ${appState.courses.map(c => `
+                  <tr>
+                    <td><img src="${c.image}" style="width:54px;height:38px;object-fit:cover;border-radius:8px;"></td>
+                    <td><strong>${c.title}</strong> ${c.featured ? '<span style="color:var(--primary);font-size:0.75rem;">★</span>' : ''}</td>
+                    <td>${c.category}</td>
+                    <td>$${c.price || appState.config.weeklyPrice}</td>
+                    <td>${c.chapters.length} caps</td>
+                    <td>
+                      <button class="btn btn-sm ${c.active !== false ? 'btn-whatsapp' : 'btn-outline'}" onclick="toggleCourseActive('${c.id}')">
+                        ${c.active !== false ? 'Activo' : 'Inactivo'}
+                      </button>
+                    </td>
+                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                      <button class="btn btn-outline btn-sm" onclick="openEditChaptersModal('${c.id}')">30 Capítulos</button>
+                      <button class="btn btn-outline btn-sm" onclick="openAdminAddCourseModal('${c.id}')">Editar</button>
+                      <button class="btn btn-danger btn-sm" onclick="deleteCourse('${c.id}')">Eliminar</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (currentAdminTab === 'usuarios') {
+        main.innerHTML = `
+          <h2 style="font-size:1.6rem;font-weight:900;margin-bottom:16px;">Usuarios y Alumnos</h2>
+          <div class="admin-panel-card">
+            <input type="text" class="form-control" placeholder="Buscar usuario por nombre o WhatsApp..." style="max-width:360px;margin-bottom:16px;" oninput="filterAdminUsers(this.value)">
+            <div class="table-wrap" id="adminUsersTableWrap"></div>
+          </div>
+        `;
+        filterAdminUsers('');
+      }
+
+      if (currentAdminTab === 'ventas') {
+        const total = appState.sales.reduce((acc, s) => acc + Number(s.amount), 0);
+        main.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+            <h2 style="font-size:1.6rem;font-weight:900;">Registro de Ventas</h2>
+            <div style="background:var(--success-soft);color:var(--success);padding:10px 18px;border-radius:12px;font-weight:900;font-size:1.1rem;">
+              Total recaudado: $${total} USD
+            </div>
+          </div>
+
+          <div class="admin-panel-card">
+            <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+              <input type="date" id="salesFilterDate" class="form-control" style="max-width:190px;" onchange="renderSalesFilteredTable()">
+              <select id="salesFilterCourse" class="form-control" style="max-width:260px;" onchange="renderSalesFilteredTable()">
+                <option value="">Todos los cursos</option>
+                ${appState.courses.map(c => `<option value="${c.id}">${c.title}</option>`).join('')}
+              </select>
+            </div>
+            <div class="table-wrap" id="salesFilteredTableWrap"></div>
+          </div>
+        `;
+        renderSalesFilteredTable();
+      }
+
+      if (currentAdminTab === 'claves') {
+        main.innerHTML = `
+          <h2 style="font-size:1.6rem;font-weight:900;margin-bottom:16px;">🔑 Generador de Claves Únicas</h2>
+          <div class="admin-panel-card">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;">
+              <div class="form-group">
+                <label>Seleccionar Curso</label>
+                <select id="genKeyCourse" class="form-control">
+                  ${appState.courses.map(c => `<option value="${c.id}">${c.title}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nombre del usuario</label>
+                <input type="text" id="genKeyUser" class="form-control" placeholder="Ej: Carlos Gómez">
+              </div>
+              <div class="form-group">
+                <label>WhatsApp del usuario</label>
+                <input type="text" id="genKeyWa" class="form-control" placeholder="Ej: 5492983123456">
+              </div>
+              <div class="form-group">
+                <label>Seleccionar Semana</label>
+                <select id="genKeyWeek" class="form-control">
+                  <option value="1">Semana 1 (Capítulos 2 al 8)</option>
+                  <option value="2">Semana 2 (Capítulos 9 al 15)</option>
+                  <option value="3">Semana 3 (Capítulos 16 al 22)</option>
+                  <option value="4">Semana 4 (Capítulos 23 al 30)</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-lg" style="width:100%;margin-top:6px;" onclick="generateUniqueKey()">
+              ⚡ Generar clave única
+            </button>
+
+            <div id="generatedKeyResultArea"></div>
+          </div>
+
+          <div class="admin-panel-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+              <h3>Historial de Claves Generadas</h3>
+              <input type="text" class="form-control" placeholder="Buscar clave, alumno o curso..." style="max-width:280px;" oninput="renderKeysTable(this.value)">
+            </div>
+            <div class="table-wrap" id="keysTableWrap"></div>
+          </div>
+        `;
+        renderKeysTable('');
+      }
+
+      if (currentAdminTab === 'cupones') {
+        main.innerHTML = `
+          <h2 style="font-size:1.6rem;font-weight:900;margin-bottom:16px;">🎟️ Cupones de Descuento</h2>
+          <div class="admin-panel-card">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;">
+              <div class="form-group" style="margin:0;">
+                <label>Código del cupón</label>
+                <input type="text" id="couponCodeInput" class="form-control" placeholder="EJ: PROMO50" style="text-transform:uppercase;">
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label>% Descuento</label>
+                <input type="number" id="couponDiscountInput" class="form-control" placeholder="20" min="1" max="100">
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label>Fecha de vencimiento</label>
+                <input type="date" id="couponExpiresInput" class="form-control">
+              </div>
+              <button class="btn btn-primary" onclick="createCoupon()">Crear cupón</button>
+            </div>
+          </div>
+
+          <div class="admin-panel-card table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Código</th><th>Descuento</th><th>Vencimiento</th><th>Acción</th></tr></thead>
+              <tbody>
+                ${appState.coupons.map(cp => `
+                  <tr>
+                    <td><strong>${cp.code}</strong></td>
+                    <td>${cp.discount}% OFF</td>
+                    <td>${cp.expires}</td>
+                    <td><button class="btn btn-danger btn-sm" onclick="deleteCoupon('${cp.id}')">Eliminar</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (currentAdminTab === 'config') {
+        main.innerHTML = `
+          <h2 style="font-size:1.6rem;font-weight:900;margin-bottom:16px;">⚙️ Configuración de la Plataforma</h2>
+          <div class="admin-panel-card" style="max-width:560px;">
+            <div class="form-group">
+              <label>Número de WhatsApp de cobros (con código de país)</label>
+              <input type="text" id="cfgWa" class="form-control" value="${appState.config.whatsapp}">
+            </div>
+            <div class="form-group">
+              <label>Clave de acceso Admin</label>
+              <input type="text" id="cfgPass" class="form-control" value="${appState.config.adminPass}">
+            </div>
+            <div class="form-group">
+              <label>Precio semanal por defecto ($ USD)</label>
+              <input type="number" id="cfgPrice" class="form-control" value="${appState.config.weeklyPrice}">
+            </div>
+            <div class="form-group" style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--surface-alt);border-radius:12px;">
+              <input type="checkbox" id="cfgMaint" ${appState.config.maintenance ? 'checked' : ''} style="width:20px;height:20px;">
+              <label for="cfgMaint" style="margin:0;cursor:pointer;">Activar modo mantenimiento en la portada</label>
+            </div>
+            <button class="btn btn-primary btn-lg" style="width:100%;" onclick="savePlatformConfig()">Guardar Configuración</button>
+          </div>
+        `;
+      }
+    }
+
+    /* ========================================================================
+       J. FUNCIONES INTERNAS DEL ADMIN (CURSOS, CLAVES, VENTAS, USUARIOS)
+       ======================================================================== */
+    function generateUniqueKey() {
+      const courseId = document.getElementById('genKeyCourse').value;
+      const userName = document.getElementById('genKeyUser').value.trim() || 'Alumno';
+      const userWa = document.getElementById('genKeyWa').value.replace(/\D/g, '');
+      const week = Number(document.getElementById('genKeyWeek').value);
+      const course = appState.courses.find(c => c.id === courseId);
+
+      const prefix = (course.prefix || course.title.slice(0, 4)).toUpperCase().replace(/[^A-Z0-9]/g, 'X').padEnd(4, 'X');
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let randomPart = '';
+      for (let i = 0; i < 5; i++) {
+        randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      const code = `${prefix}-${randomPart}`;
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      const keyEntry = {
+        id: 'key-' + Date.now(),
+        date: todayStr,
+        courseId: course.id,
+        courseName: course.title,
+        userName,
+        userWa,
+        week,
+        code,
+        status: 'Activa'
+      };
+
+      appState.generatedKeys.unshift(keyEntry);
+
+      appState.sales.unshift({
+        id: 'sale-' + Date.now(),
+        date: todayStr,
+        user: userName,
+        courseId: course.id,
+        courseName: course.title,
+        week,
+        amount: course.price || appState.config.weeklyPrice,
+        method: 'WhatsApp / Transferencia'
+      });
+
+      appState.users.unshift({
+        id: 'usr-' + Date.now(),
+        name: userName,
+        wa: userWa || '549000000000',
+        course: course.title,
+        week: `Semana ${week}`,
+        regDate: todayStr,
+        status: 'Activo',
+        expiringSoon: false
+      });
+
+      saveState();
+
+      const waText = `Hola ${userName}! Tu clave para desbloquear la Semana ${week} de ${course.title} es: ${code}. Ingresala en la web para seguir.`;
+      const waTarget = userWa ? `https://wa.me/${userWa}?text=${encodeURIComponent(waText)}` : `https://wa.me/?text=${encodeURIComponent(waText)}`;
+
+      document.getElementById('generatedKeyResultArea').innerHTML = `
+        <div class="generated-key-box">
+          <div style="font-size:0.85rem;font-weight:700;">Clave generada para ${userName} • Semana ${week} (${course.title})</div>
+          <div class="generated-key-code">${code}</div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="copyText('${code}')">📋 Copiar clave</button>
+            <a href="${waTarget}" target="_blank" class="btn btn-whatsapp">📲 Enviar por WhatsApp</a>
+          </div>
+        </div>
+      `;
+
+      renderKeysTable('');
+      showToast(`🔑 Clave ${code} generada y guardada`, 'success');
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      const tmp = document.createElement('textarea');
+      tmp.value = txt;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      tmp.remove();
+      showToast(`Clave ${txt} copiada al portapapeles`, 'success');
+    }
+
+    function renderKeysTable(query) {
+      const q = (query || '').toLowerCase();
+      const filtered = appState.generatedKeys.filter(k =>
+        k.code.toLowerCase().includes(q) ||
+        k.userName.toLowerCase().includes(q) ||
+        k.courseName.toLowerCase().includes(q)
+      );
+
+      document.getElementById('keysTableWrap').innerHTML = `
+        <table class="admin-table">
+          <thead><tr><th>Fecha</th><th>Curso</th><th>Usuario</th><th>WhatsApp</th><th>Semana</th><th>Clave</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody>
+            ${filtered.map(k => `
+              <tr>
+                <td>${k.date}</td>
+                <td>${k.courseName}</td>
+                <td><strong>${k.userName}</strong></td>
+                <td>${k.userWa || '-'}</td>
+                <td>Semana ${k.week}</td>
+                <td><strong style="color:var(--primary);letter-spacing:0.6px;">${k.code}</strong></td>
+                <td>
+                  <span class="status-pill ${k.status === 'Activa' ? 'status-free' : 'status-locked'}">${k.status}</span>
+                </td>
+                <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-outline btn-sm" onclick="copyText('${k.code}')">Copiar</button>
+                  ${k.status === 'Activa' ? `<button class="btn btn-outline btn-sm" onclick="markKeyUsed('${k.id}')">Marcar Usada</button>` : ''}
+                  <button class="btn btn-danger btn-sm" onclick="deleteKey('${k.id}')">Eliminar</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function markKeyUsed(id) {
+      const k = appState.generatedKeys.find(item => item.id === id);
+      if (k) {
+        k.status = 'Usada';
+        saveState();
+        renderKeysTable('');
+        showToast('Clave marcada como Usada');
+      }
+    }
+
+    function deleteKey(id) {
+      appState.generatedKeys = appState.generatedKeys.filter(item => item.id !== id);
+      saveState();
+      renderKeysTable('');
+      showToast('Clave eliminada');
+    }
+
+    function toggleCourseActive(courseId) {
+      const c = appState.courses.find(item => item.id === courseId);
+      if (c) {
+        c.active = c.active === false ? true : false;
+        saveState();
+        renderAdminTabContent();
+      }
+    }
+
+    function deleteCourse(courseId) {
+      appState.courses = appState.courses.filter(item => item.id !== courseId);
+      saveState();
+      renderAdminTabContent();
+      showToast('Curso eliminado');
+    }
+
+    function openAdminAddCourseModal(editId = null) {
+      const c = editId ? appState.courses.find(item => item.id === editId) : null;
+      document.getElementById('adminCourseModalBody').innerHTML = `
+        <h2 style="margin-bottom:14px;">${c ? 'Editar Curso' : 'Agregar Curso Nuevo'}</h2>
+        <div class="form-group">
+          <label>Nombre del curso</label>
+          <input type="text" id="admCourseTitle" class="form-control" value="${c ? c.title : ''}" placeholder="Ej: Panadería Artesanal">
+        </div>
+        <div class="form-group">
+          <label>Rubro</label>
+          <select id="admCourseCat" class="form-control">
+            ${DEFAULT_CATEGORIES.filter(cat => cat !== 'Todos').map(cat => `<option value="${cat}" ${c && c.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea id="admCourseDesc" class="form-control" rows="3" placeholder="Descripción del curso...">${c ? c.fullDesc : ''}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Precio semanal ($ USD)</label>
+          <input type="number" id="admCoursePrice" class="form-control" value="${c ? c.price : appState.config.weeklyPrice}">
+        </div>
+        <div class="form-group">
+          <label>Subir imagen (URL)</label>
+          <input type="text" id="admCourseImg" class="form-control" value="${c ? c.image : 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80'}">
+        </div>
+        <div class="form-group">
+          <label>Subir pack de 30 PDFs (simulado)</label>
+          <input type="file" class="form-control" accept=".pdf">
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="saveAdminCourse('${editId || ''}')">Guardar Curso</button>
+      `;
+      document.getElementById('adminCourseModal').classList.remove('hidden');
+    }
+
+    function saveAdminCourse(editId) {
+      const title = document.getElementById('admCourseTitle').value.trim();
+      const category = document.getElementById('admCourseCat').value;
+      const fullDesc = document.getElementById('admCourseDesc').value.trim() || 'Curso práctico paso a paso en 30 capítulos PDF.';
+      const price = Number(document.getElementById('admCoursePrice').value) || 5;
+      const image = document.getElementById('admCourseImg').value.trim();
+
+      if (!title) return showToast('Ingresá el nombre del curso', 'danger');
+
+      if (editId) {
+        const c = appState.courses.find(item => item.id === editId);
+        if (c) {
+          c.title = title;
+          c.category = category;
+          c.fullDesc = fullDesc;
+          c.shortDesc = fullDesc.slice(0, 85);
+          c.price = price;
+          c.image = image;
+        }
+      } else {
+        const newId = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now();
+        const defaultTopics = Array.from({ length: 30 }, (_, i) => `Módulo práctico ${i + 1}: Técnicas aplicadas de ${title}`);
+        appState.courses.push({
+          id: newId,
+          prefix: title.slice(0, 4).toUpperCase(),
+          title,
+          category,
+          featured: false,
+          bestseller: false,
+          active: true,
+          price,
+          rating: 4.9,
+          reviews: 12,
+          instructor: 'Equipo EmprendePDF',
+          instructorAvatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=150&q=80',
+          image,
+          shortDesc: fullDesc.slice(0, 85),
+          fullDesc,
+          learnPoints: [
+            'Dominar técnicas prácticas desde cero',
+            'Lista completa de herramientas y materiales',
+            'Calcular costos y márgenes de venta',
+            'Conseguir clientes en tu ciudad'
+          ],
+          chapters: buildChaptersFromList(defaultTopics)
+        });
+      }
+
+      saveState();
+      closeModal('adminCourseModal');
+      renderAdminTabContent();
+      showToast('Curso guardado correctamente', 'success');
+    }
+
+    function openEditChaptersModal(courseId) {
+      const c = appState.courses.find(item => item.id === courseId);
+      if (!c) return;
+      document.getElementById('adminCourseModalBody').innerHTML = `
+        <h2 style="margin-bottom:6px;">Editar 30 Capítulos: ${c.title}</h2>
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">Modificá los títulos de cada capítulo PDF.</p>
+        <div style="max-height:55vh;overflow-y:auto;padding-right:6px;">
+          ${c.chapters.map((ch, i) => `
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <strong style="width:55px;">Cap. ${ch.number}</strong>
+              <input type="text" class="form-control" id="chTitle_${i}" value="${ch.title}">
+            </div>
+          `).join('')}
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="saveEditedChapters('${c.id}')">Guardar cambios de capítulos</button>
+      `;
+      document.getElementById('adminCourseModal').classList.remove('hidden');
+    }
+
+    function saveEditedChapters(courseId) {
+      const c = appState.courses.find(item => item.id === courseId);
+      if (!c) return;
+      c.chapters.forEach((ch, i) => {
+        const val = document.getElementById(`chTitle_${i}`).value.trim();
+        if (val) ch.title = val;
+      });
+      saveState();
+      closeModal('adminCourseModal');
+      showToast('Títulos de capítulos actualizados', 'success');
+    }
+
+    function filterAdminUsers(q) {
+      const query = q.toLowerCase();
+      const filtered = appState.users.filter(u => u.name.toLowerCase().includes(query) || u.wa.includes(query));
+      document.getElementById('adminUsersTableWrap').innerHTML = `
+        <table class="admin-table">
+          <thead><tr><th>Nombre</th><th>WhatsApp</th><th>Curso</th><th>Semana actual</th><th>Registro</th><th>Estado</th><th>Historial</th></tr></thead>
+          <tbody>
+            ${filtered.map(u => `
+              <tr>
+                <td><strong>${u.name}</strong></td>
+                <td>${u.wa}</td>
+                <td>${u.course}</td>
+                <td>${u.week}</td>
+                <td>${u.regDate}</td>
+                <td><span class="status-pill status-free">${u.status}</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="showUserKeysHistory('${u.name}')">Ver claves</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function showUserKeysHistory(userName) {
+      const keys = appState.generatedKeys.filter(k => k.userName.toLowerCase() === userName.toLowerCase());
+      const msg = keys.length ? keys.map(k => `${k.code} (Sem. ${k.week} - ${k.status})`).join(', ') : 'Sin claves registradas aún.';
+      showToast(`Claves de ${userName}: ${msg}`);
+    }
+
+    function renderSalesFilteredTable() {
+      const d = document.getElementById('salesFilterDate')?.value || '';
+      const cid = document.getElementById('salesFilterCourse')?.value || '';
+      const filtered = appState.sales.filter(s => (!d || s.date === d) && (!cid || s.courseId === cid));
+
+      document.getElementById('salesFilteredTableWrap').innerHTML = `
+        <table class="admin-table">
+          <thead><tr><th>Fecha</th><th>Usuario</th><th>Curso</th><th>Semana</th><th>Monto</th><th>Método</th><th>Comprobante</th></tr></thead>
+          <tbody>
+            ${filtered.map(s => `
+              <tr>
+                <td>${s.date}</td>
+                <td><strong>${s.user}</strong></td>
+                <td>${s.courseName}</td>
+                <td>Semana ${s.week}</td>
+                <td><strong>$${s.amount}</strong></td>
+                <td>${s.method}</td>
+                <td><button class="btn btn-outline btn-sm" onclick="showToast('Comprobante verificado #${s.id} por $${s.amount} USD','success')">Ver</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function createCoupon() {
+      const code = document.getElementById('couponCodeInput').value.trim().toUpperCase();
+      const discount = Number(document.getElementById('couponDiscountInput').value);
+      const expires = document.getElementById('couponExpiresInput').value || '2026-12-31';
+      if (!code || !discount) return showToast('Completá código y porcentaje', 'danger');
+      appState.coupons.push({ id: 'cp-' + Date.now(), code, discount, expires });
+      saveState();
+      renderAdminTabContent();
+      showToast(`Cupón ${code} creado`, 'success');
+    }
+
+    function deleteCoupon(id) {
+      appState.coupons = appState.coupons.filter(c => c.id !== id);
+      saveState();
+      renderAdminTabContent();
+    }
+
+    function savePlatformConfig() {
+      appState.config.whatsapp = document.getElementById('cfgWa').value.trim() || '5492983389710';
+      appState.config.adminPass = document.getElementById('cfgPass').value.trim() || 'admin123';
+      appState.config.weeklyPrice = Number(document.getElementById('cfgPrice').value) || 5;
+      appState.config.maintenance = document.getElementById('cfgMaint').checked;
+      saveState();
+      syncGlobalConfigUI();
+      showToast('Configuración guardada correctamente', 'success');
+    }
+
+    /* ========================================================================
+       K. INICIALIZACIÓN AL CARGAR LA PÁGINA
+       ======================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      syncGlobalConfigUI();
+      renderCategoryPills();
+      renderHomeCourses();
+      renderFAQ();
+    });
+  </script>
+</body>
+</html>
