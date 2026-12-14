@@ -1069,10 +1069,51 @@
 
     .pdf-reader-sheet h3 {
       color: #111111;
-      margin: 16px 0 8px;
-      font-size: 1.08rem;
+      margin: 20px 0 8px;
+      font-size: 1.12rem;
       border-left: 4px solid #FF6B00;
       padding-left: 10px;
+    }
+
+    .pdf-reader-sheet p {
+      margin-bottom: 12px;
+      font-size: 0.96rem;
+    }
+
+    .pdf-reader-sheet ul, .pdf-reader-sheet ol {
+      margin: 8px 0 14px 22px;
+      font-size: 0.95rem;
+    }
+
+    .pdf-reader-sheet li {
+      margin-bottom: 6px;
+    }
+
+    .reader-callout {
+      background: #fff7f0;
+      border: 1px solid #ffd4b3;
+      border-left: 4px solid #FF6B00;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+
+    .reader-callout-green {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #16a34a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+
+    .reader-callout-red {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #dc2626;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
     }
 
     .certificate-canvas {
@@ -4118,6 +4159,65 @@
     /* ========================================================================
        G. LECTOR DETALLADO DE MÓDULO Y GENERACIÓN REAL CON JSPDF (INDIVIDUAL Y COMPLETO)
        ======================================================================== */
+
+    /**
+     * Construye un dossier editorial extenso y realista para cualquier módulo
+     * (Día 1 gratis o Días 2 al 7), combinando el contenido específico del
+     * módulo con secciones profundas de diagnóstico, errores críticos, fórmula
+     * de precios/costos, caso práctico aplicado y checklist operativo.
+     */
+    function buildRichModuleDossier(course, mod) {
+      const price = course.price || appState.config.coursePrice || 7;
+      const cleanWa = appState.config.whatsapp.replace(/\D/g, '');
+      const day = mod.day;
+      const cat = course.category;
+
+      const commonMistakes = [
+        `Arrancar sin medir ni calcular el costo real del Día ${day}, lo que lleva a poner precios por intuición y perder margen en insumos o tiempo.`,
+        `Intentar abarcar demasiadas variantes a la vez en lugar de dominar primero el estándar principal de ${course.title} y repetirlo con limpieza.`,
+        `Descuidar la presentación final, la prueba de calidad o el registro del proceso para mostrarlo como prueba real a futuros clientes.`
+      ];
+
+      const pricingFormula =
+        `Para fijar un precio sano en ${course.title} (enfoque de pago único y alta rotación), sumá: ` +
+        `(1) Costo directo de materiales/insumos consumidos en el módulo o unidad, ` +
+        `(2) Desgaste proporcional de herramientas, energía y empaque (estimá un 10% a 15% sobre insumos), y ` +
+        `(3) Tu tiempo de ejecución y margen comercial. Como regla práctica inicial en ${cat}, ` +
+        `buscá un margen bruto mínimo del 50% al 65% sobre el precio final en servicios o de multiplicar por 2.2x a 3x el costo directo de materiales en productos terminados.`;
+
+      const realCaseStudy =
+        `Caso aplicado en ${course.title} (Día ${day}): Supongamos que un alumno aplica "${mod.title}" ` +
+        `en su casa durante su primera semana. Dedica una tarde a preparar los materiales listados, ` +
+        `ejecuta los pasos en orden verificando cada punto de control y documenta el resultado con buena luz. ` +
+        `Al presentar una propuesta clara con alcance definido, tiempos reales y precio transparente en lugar de un número suelto sin contexto, ` +
+        `logra cerrar su primer encargo o venta y recupera con creces la inversión del curso completo de $${price} USD.`;
+
+      const operationalChecklist = [
+        `Leer por completo el Día ${day} (${mod.pages} págs. equivalentes del manual) antes de tocar herramientas o publicar ofertas.`,
+        `Reunir y verificar los insumos/herramientas descritos: ${mod.materials}`,
+        `Completar los ${mod.steps.length} pasos operativos en orden y anotar observaciones propias.`,
+        `Ejecutar la meta comercial del día: ${mod.salesAction}`,
+        `Marcar el Día ${day} como completado en tu panel de progreso para avanzar hacia tu certificado.`
+      ];
+
+      return {
+        day,
+        title: mod.title,
+        duration: mod.duration,
+        pages: mod.pages,
+        summary: mod.summary,
+        fundamentals: mod.fundamentals,
+        steps: mod.steps,
+        materials: mod.materials,
+        salesAction: mod.salesAction,
+        commonMistakes,
+        pricingFormula,
+        realCaseStudy,
+        operationalChecklist,
+        waSupportLink: `https://wa.me/${cleanWa}?text=${encodeURIComponent('Hola! Estoy estudiando el Día ' + day + ' de ' + course.title + ' en EmprendePDF y tengo una consulta.')}`
+      };
+    }
+
     function openModuleReader(courseId, dayNum) {
       const course = appState.courses.find(c => c.id === courseId);
       if (!course) return;
@@ -4130,49 +4230,83 @@
       const mod = course.modules.find(m => m.day === dayNum);
       const prog = getCourseProgress(courseId);
       const isCompleted = prog.completedDays.includes(dayNum);
+      const dossier = buildRichModuleDossier(course, mod);
+      const price = course.price || appState.config.coursePrice || 7;
 
       document.getElementById('readerModalContent').innerHTML = `
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
-          <span class="status-pill status-unlocked">MANUAL PDF OFICIAL • DÍA ${mod.day} DE 7</span>
-          <span style="font-size:0.82rem;color:var(--text-muted);">${mod.pages} páginas • ${mod.duration}</span>
+          <span class="status-pill status-unlocked">MANUAL PDF OFICIAL • DÍA ${dossier.day} DE 7</span>
+          <span style="font-size:0.82rem;color:var(--text-muted);">${dossier.pages} páginas • ${dossier.duration} de estudio práctico</span>
         </div>
-        <h2 style="font-size:1.4rem;font-weight:900;margin-bottom:10px;">Día ${mod.day}: ${mod.title}</h2>
+        <h2 style="font-size:1.42rem;font-weight:900;margin-bottom:8px;">Día ${dossier.day}: ${dossier.title}</h2>
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:12px;">${dossier.summary}</p>
 
         <div class="pdf-reader-sheet" oncopy="event.preventDefault();showToast('Usá el botón Descargar PDF para guardar tu copia personal.','danger');">
           <div style="display:flex;justify-content:space-between;border-bottom:2px solid #FF6B00;padding-bottom:10px;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
-            <strong style="color:#FF6B00;">EmprendePDF • ${course.title}</strong>
-            <span>Módulo Intensivo Día ${mod.day} / 7 (${mod.pages} págs.)</span>
+            <strong style="color:#FF6B00;">EmprendePDF • ${course.title} (${course.category})</strong>
+            <span>Módulo Intensivo Día ${dossier.day} / 7 • ${dossier.pages} págs.</span>
           </div>
 
-          <h3>1. Fundamentos Técnicos Detallados</h3>
-          <p style="margin-bottom:12px;">${mod.fundamentals}</p>
+          <h3>1. Fundamentos Técnicos y Marco Operativo</h3>
+          <p>${dossier.fundamentals}</p>
+          <div class="reader-callout">
+            <strong>Por qué este módulo es clave:</strong> ${dossier.summary} Dominar esta base evita retrabajos, acelera tus tiempos de entrega y te da criterio profesional desde el primer día.
+          </div>
 
           <h3>2. Ejecución Paso a Paso en Taller / Casa</h3>
-          <ol style="margin-left:20px;margin-bottom:12px;">
-            ${mod.steps.map(st => `<li style="margin-bottom:6px;">${st}</li>`).join('')}
+          <p>Seguí esta secuencia ordenada sin saltear controles intermedios:</p>
+          <ol>
+            ${dossier.steps.map(st => `<li>${st}</li>`).join('')}
           </ol>
 
           <h3>3. Lista de Materiales, Herramientas e Insumos</h3>
-          <p style="margin-bottom:12px;">${mod.materials}</p>
+          <p>${dossier.materials}</p>
 
-          <h3>4. Acción Comercial para Vender y Recuperar Inversión</h3>
-          <p style="background:#f0fdf4;padding:10px 14px;border-radius:8px;border-left:4px solid #16a34a;">
-            <strong>Meta del Día ${mod.day}:</strong> ${mod.salesAction}
-          </p>
+          <h3>4. Errores Frecuentes y Cómo Evitarlos</h3>
+          <div class="reader-callout-red">
+            <ul style="margin-bottom:0;">
+              ${dossier.commonMistakes.map(err => `<li>${err}</li>`).join('')}
+            </ul>
+          </div>
+
+          <h3>5. Cálculo de Costos, Precios y Caso Práctico Real</h3>
+          <p>${dossier.pricingFormula}</p>
+          <p><strong>Ejemplo aplicado:</strong> ${dossier.realCaseStudy}</p>
+
+          <h3>6. Plan de Acción Comercial y Checklist del Día ${dossier.day}</h3>
+          <div class="reader-callout-green">
+            <p style="margin-bottom:8px;"><strong>Objetivo de venta del Día ${dossier.day}:</strong> ${dossier.salesAction}</p>
+            <ul style="margin-bottom:0;">
+              ${dossier.operationalChecklist.map(chk => `<li>${chk}</li>`).join('')}
+            </ul>
+          </div>
+
+          ${!prog.unlockedAll ? `
+            <div class="reader-callout" style="margin-top:18px;">
+              <strong>¿Querés los 7 Días completos + el Manual en 1 solo PDF?</strong>
+              <p style="margin:6px 0 10px;font-size:0.9rem;">Con un pago único de <strong>$${price} USD</strong> desbloqueás los Días 2 al 7 y descargás todo el curso completo para leer sin internet.</p>
+              <button class="btn btn-primary btn-sm" onclick="closeModal('readerModal');openUnlockModal('${course.id}');">
+                🔓 Desbloquear los 7 Días Completos ($${price} pago único)
+              </button>
+            </div>
+          ` : ''}
         </div>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="downloadSingleModulePDF('${course.id}', ${mod.day}, false)">
-              ⬇️ Descargar PDF Día ${mod.day} (${mod.pages} págs.)
+            <button class="btn btn-primary" onclick="downloadSingleModulePDF('${course.id}', ${dossier.day}, false)">
+              ⬇️ Descargar PDF Día ${dossier.day} (${dossier.pages} págs.)
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="downloadSingleModulePDF('${course.id}', ${dossier.day}, true)">
+              🖨️ Abrir / Imprimir
             </button>
             ${prog.unlockedAll ? `
-              <button class="btn btn-outline" onclick="downloadFullCoursePDF('${course.id}', false)">
+              <button class="btn btn-outline btn-sm" onclick="downloadFullCoursePDF('${course.id}', false)">
                 📚 Descargar Curso Completo (7 Días)
               </button>
             ` : ''}
           </div>
-          <button class="btn ${isCompleted ? 'btn-whatsapp' : 'btn-outline'}" onclick="toggleCompleteDay('${course.id}', ${mod.day});openModuleReader('${course.id}', ${mod.day});">
+          <button class="btn ${isCompleted ? 'btn-whatsapp' : 'btn-outline'}" onclick="toggleCompleteDay('${course.id}', ${dossier.day});openModuleReader('${course.id}', ${dossier.day});">
             ${isCompleted ? '✓ Día Completado' : 'Marcar como completado'}
           </button>
         </div>
@@ -4182,13 +4316,50 @@
     }
 
     /**
-     * Renderiza un módulo intensivo completo dentro de un documento jsPDF
+     * Escribe un bloque de texto paginando automáticamente si se acerca al pie de página.
+     */
+    function writeWrappedSection(doc, heading, paragraphs, margin, contentWidth, pageHeight, startY, accentColor = [17, 17, 17]) {
+      let y = startY;
+      const ensureSpace = (needed) => {
+        if (y + needed > pageHeight - 22) {
+          doc.addPage();
+          y = 22;
+        }
+      };
+
+      ensureSpace(14);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11.5);
+      doc.setTextColor(accentColor[0], accentColor[1], accentColor[2]);
+      doc.text(heading, margin, y);
+      y += 6;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.8);
+      doc.setTextColor(40, 40, 40);
+
+      paragraphs.forEach(text => {
+        const lines = doc.splitTextToSize(String(text), contentWidth);
+        lines.forEach(line => {
+          ensureSpace(6);
+          doc.text(line, margin, y);
+          y += 5.1;
+        });
+        y += 2.5;
+      });
+
+      return y + 3;
+    }
+
+    /**
+     * Renderiza un módulo intensivo extenso y multipágina dentro de un documento jsPDF
      */
     function renderModulePagesToDoc(doc, course, mod, isFirstInDoc = true) {
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
-      const margin = 18;
+      const margin = 17;
       const contentWidth = pageWidth - margin * 2;
+      const dossier = buildRichModuleDossier(course, mod);
 
       if (!isFirstInDoc) {
         doc.addPage();
@@ -4196,113 +4367,101 @@
 
       // Encabezado Naranja del Módulo
       doc.setFillColor(255, 107, 0);
-      doc.rect(0, 0, pageWidth, 32, 'F');
+      doc.rect(0, 0, pageWidth, 30, 'F');
 
       doc.setFillColor(255, 255, 255);
-      doc.roundedRect(margin, 6, 15, 19, 2.5, 2.5, 'F');
+      doc.roundedRect(margin, 6, 14, 18, 2.2, 2.2, 'F');
       doc.setTextColor(255, 107, 0);
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8.5);
-      doc.text('PDF', margin + 7.5, 17.5, { align: 'center' });
+      doc.setFontSize(8);
+      doc.text('PDF', margin + 7, 16.5, { align: 'center' });
 
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(15);
-      doc.text('EmprendePDF • Programa Intensivo de 7 Días', margin + 20, 15);
+      doc.setFontSize(14);
+      doc.text('EmprendePDF • Manual Intensivo de 7 Días', margin + 19, 14);
       doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.text(`${course.title}  •  Día ${dossier.day} de 7  •  ${dossier.pages} págs.  •  ${dossier.duration}`, margin + 19, 22);
+
+      let y = 41;
+      doc.setTextColor(255, 107, 0);
+      doc.setFont('helvetica', 'bold');
       doc.setFontSize(9.5);
-      doc.text(`Curso: ${course.title}  •  Día ${mod.day} de 7  •  Extensión: ${mod.pages} páginas`, margin + 20, 23);
+      doc.text(`MÓDULO DÍA ${dossier.day} — RUBRO: ${course.category.toUpperCase()}`, margin, y);
 
-      let y = 44;
-      doc.setTextColor(255, 107, 0);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
-      doc.text(`MÓDULO INTENSIVO — DÍA ${mod.day} (${mod.duration.toUpperCase()})`, margin, y);
-
-      y += 7;
+      y += 6.5;
       doc.setTextColor(17, 17, 17);
-      doc.setFontSize(16.5);
-      const titleLines = doc.splitTextToSize(mod.title, contentWidth);
+      doc.setFontSize(15.5);
+      const titleLines = doc.splitTextToSize(dossier.title, contentWidth);
       doc.text(titleLines, margin, y);
-      y += titleLines.length * 7.5 + 3;
+      y += titleLines.length * 7 + 2;
 
       doc.setDrawColor(255, 107, 0);
-      doc.setLineWidth(0.8);
+      doc.setLineWidth(0.7);
       doc.line(margin, y, pageWidth - margin, y);
-      y += 9;
+      y += 8;
 
-      // Sección 1: Fundamentos técnicos detallados
-      doc.setFontSize(12.5);
-      doc.setTextColor(17, 17, 17);
-      doc.text('1. Fundamentos Técnicos Detallados', margin, y);
-      y += 6;
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10.2);
-      doc.setTextColor(50, 50, 50);
-      const fundLines = doc.splitTextToSize(mod.fundamentals, contentWidth);
-      doc.text(fundLines, margin, y);
-      y += fundLines.length * 5.2 + 8;
+      y = writeWrappedSection(
+        doc,
+        '1. Fundamentos Técnicos y Enfoque Práctico',
+        [dossier.fundamentals, `Resumen operativo: ${dossier.summary}`],
+        margin, contentWidth, pageHeight, y
+      );
 
-      // Sección 2: Paso a paso práctico
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(12.5);
-      doc.setTextColor(17, 17, 17);
-      doc.text('2. Ejecución Paso a Paso en Taller / Casa', margin, y);
-      y += 6;
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10.2);
-      doc.setTextColor(40, 40, 40);
-      mod.steps.forEach((st, idx) => {
-        const stLines = doc.splitTextToSize(`Paso ${idx + 1}: ${st}`, contentWidth);
-        doc.text(stLines, margin, y);
-        y += stLines.length * 5.2 + 3;
-      });
-      y += 5;
+      y = writeWrappedSection(
+        doc,
+        '2. Ejecución Paso a Paso en Taller / Casa',
+        dossier.steps.map((st, idx) => `Paso ${idx + 1}: ${st}`),
+        margin, contentWidth, pageHeight, y
+      );
 
-      // Sección 3: Materiales y Herramientas (Caja Naranja Suave)
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9.8);
-      const matLines = doc.splitTextToSize(mod.materials, contentWidth - 12);
-      const matBoxHeight = Math.max(26, matLines.length * 5 + 14);
+      y = writeWrappedSection(
+        doc,
+        '3. Materiales, Herramientas e Insumos Requeridos',
+        [dossier.materials],
+        margin, contentWidth, pageHeight, y,
+        [255, 107, 0]
+      );
 
-      doc.setFillColor(255, 242, 232);
-      doc.setDrawColor(255, 107, 0);
-      doc.setLineWidth(0.4);
-      doc.roundedRect(margin, y, contentWidth, matBoxHeight, 3, 3, 'FD');
+      y = writeWrappedSection(
+        doc,
+        '4. Errores Frecuentes y Cómo Evitarlos',
+        dossier.commonMistakes.map((err, idx) => `Error ${idx + 1}: ${err}`),
+        margin, contentWidth, pageHeight, y,
+        [185, 28, 28]
+      );
 
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
-      doc.setTextColor(255, 107, 0);
-      doc.text('3. Lista de Materiales, Herramientas e Insumos Clave', margin + 6, y + 7.5);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9.8);
-      doc.setTextColor(30, 30, 30);
-      doc.text(matLines, margin + 6, y + 14);
-      y += matBoxHeight + 8;
+      y = writeWrappedSection(
+        doc,
+        '5. Fórmula de Costos, Precios y Caso Real Aplicado',
+        [dossier.pricingFormula, `Caso práctico: ${dossier.realCaseStudy}`],
+        margin, contentWidth, pageHeight, y
+      );
 
-      // Sección 4: Acción Comercial del Día (Caja Verde)
-      const salesLines = doc.splitTextToSize(mod.salesAction, contentWidth - 12);
-      const salesBoxHeight = Math.max(26, salesLines.length * 5 + 14);
+      y = writeWrappedSection(
+        doc,
+        `6. Plan de Acción Comercial y Checklist del Día ${dossier.day}`,
+        [
+          `Meta de venta: ${dossier.salesAction}`,
+          ...dossier.operationalChecklist.map((chk, idx) => `[ ] ${idx + 1}. ${chk}`)
+        ],
+        margin, contentWidth, pageHeight, y,
+        [22, 163, 74]
+      );
 
-      doc.setFillColor(240, 253, 244);
-      doc.setDrawColor(22, 163, 74);
-      doc.roundedRect(margin, y, contentWidth, salesBoxHeight, 3, 3, 'FD');
-
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(11);
-      doc.setTextColor(22, 163, 74);
-      doc.text(`4. Acción Comercial para Vender Hoy (Meta Día ${mod.day})`, margin + 6, y + 7.5);
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9.8);
-      doc.setTextColor(30, 30, 30);
-      doc.text(salesLines, margin + 6, y + 14);
-
-      // Pie de página
-      doc.setDrawColor(225, 225, 225);
-      doc.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
-      doc.setFontSize(8.5);
-      doc.setTextColor(120, 120, 120);
-      doc.text(`© 2026 EmprendePDF • Instructor: ${course.instructor} • Manual Oficial del Alumno`, margin, pageHeight - 9);
-      doc.text(`Módulo Día ${mod.day} de 7 (${mod.pages} págs.)`, pageWidth - margin, pageHeight - 9, { align: 'right' });
+      // Pie de página en todas las páginas generadas hasta ahora
+      const totalDocPages = doc.internal.getNumberOfPages();
+      for (let p = 1; p <= totalDocPages; p++) {
+        doc.setPage(p);
+        doc.setDrawColor(225, 225, 225);
+        doc.setLineWidth(0.3);
+        doc.line(margin, pageHeight - 14, pageWidth - margin, pageHeight - 14);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.2);
+        doc.setTextColor(120, 120, 120);
+        doc.text(`© 2026 EmprendePDF • Instructor: ${course.instructor} • Día ${dossier.day}/7`, margin, pageHeight - 8.5);
+        doc.text(`Pág. ${p} de ${totalDocPages}`, pageWidth - margin, pageHeight - 8.5, { align: 'right' });
+      }
     }
 
     function downloadSingleModulePDF(courseId, dayNum, openInWindow = false) {
