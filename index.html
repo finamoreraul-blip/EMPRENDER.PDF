@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="es" class="scroll-smooth">
 <head>
@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- jsPDF para descarga directa de capítulos en PDF -->
+  <!-- jsPDF para descarga directa de capítulos y certificados en PDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
     tailwind.config = {
@@ -74,6 +74,13 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #FF6B00;
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
     @media print {
       .no-print {
         display: none !important;
@@ -87,27 +94,27 @@
   <div id="toast-container" class="fixed top-20 right-4 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-2 sm:px-0"></div>
 
   <!-- HEADER FIJO -->
-  <header id="main-header" class="fixed top-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md border-b border-gray-200 dark:border-neutral-800 transition-colors duration-300">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
+  <header id="main-header" class="fixed top-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#111111]/95 backdrop-blur-md border-b border-gray-200 dark:border-neutral-800 transition-colors duration-300 no-print">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
       <!-- Logo Izquierda -->
-      <a href="#top" onclick="navigateHome(event)" class="flex items-center gap-2 shrink-0 group">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FF6B00] flex items-center justify-center text-white shadow-md shadow-[#FF6B00]/25 group-hover:scale-105 transition-transform">
-          <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <a href="#top" onclick="navigateHome(event)" class="flex items-center gap-1.5 sm:gap-2 shrink-0 whitespace-nowrap group">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#FF6B00] flex items-center justify-center text-white shadow-md shadow-[#FF6B00]/25 group-hover:scale-105 transition-transform shrink-0">
+          <svg class="w-4 h-4 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <path d="M8 15h8"></path>
             <path d="M8 11h5"></path>
           </svg>
         </div>
-        <span class="text-lg sm:text-xl font-extrabold tracking-tight">
+        <span class="text-sm sm:text-xl font-extrabold tracking-tight whitespace-nowrap">
           <span class="text-[#111111] dark:text-white">Emprende</span><span class="text-[#FF6B00]">PDF</span>
         </span>
       </a>
 
       <!-- Buscador en Vivo al Centro -->
-      <div class="flex-1 max-w-md mx-1 sm:mx-3 relative">
-        <span class="absolute inset-y-0 left-3 flex items-center text-gray-400 pointer-events-none">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <div class="flex-1 min-w-0 max-w-md mx-0.5 sm:mx-2 relative">
+        <span class="absolute inset-y-0 left-2.5 sm:left-3 flex items-center text-gray-400 pointer-events-none">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="8"></circle>
             <path d="m21 21-4.35-4.35"></path>
           </svg>
@@ -115,36 +122,36 @@
         <input
           id="header-search"
           type="text"
-          placeholder="Buscar curso o rubro..."
+          placeholder="Buscar..."
           oninput="syncSearchInputs(this.value)"
-          class="w-full pl-9 pr-8 py-1.5 sm:py-2 text-xs sm:text-sm rounded-full bg-[#F5F5F5] dark:bg-neutral-900 border border-gray-200 dark:border-neutral-700 text-[#111111] dark:text-white placeholder-gray-400 focus:outline-none focus:border-[#FF6B00] focus:ring-2 focus:ring-[#FF6B00]/20 transition"
+          class="w-full min-w-0 pl-8 sm:pl-9 pr-7 sm:pr-8 py-1.5 sm:py-2 text-xs sm:text-sm rounded-full bg-[#F5F5F5] dark:bg-neutral-900 border border-gray-200 dark:border-neutral-700 text-[#111111] dark:text-white placeholder-gray-400 focus:outline-none focus:border-[#FF6B00] focus:ring-2 focus:ring-[#FF6B00]/20 transition"
         />
         <button
           id="clear-search-btn"
           type="button"
           onclick="clearAllFilters()"
           title="Limpiar búsqueda"
-          class="hidden absolute inset-y-0 right-2.5 items-center text-gray-400 hover:text-[#FF6B00]"
+          class="hidden absolute inset-y-0 right-2 sm:right-2.5 items-center text-gray-400 hover:text-[#FF6B00]"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path d="M18 6 6 18M6 6l12 12"></path>
           </svg>
         </button>
       </div>
 
       <!-- Acciones Derecha: Modo Oscuro, Mis Cursos, Admin -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0 whitespace-nowrap">
         <button
           type="button"
           onclick="toggleTheme()"
           title="Cambiar tema claro/oscuro"
-          class="p-2 rounded-full bg-[#F5F5F5] dark:bg-neutral-900 hover:bg-gray-200 dark:hover:bg-neutral-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-neutral-700 transition"
+          class="p-1.5 sm:p-2 rounded-full bg-[#F5F5F5] dark:bg-neutral-900 hover:bg-gray-200 dark:hover:bg-neutral-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-neutral-700 transition shrink-0"
         >
-          <svg id="icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg id="icon-sun" class="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="5"></circle>
             <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
           </svg>
-          <svg id="icon-moon" class="w-4 h-4 block dark:hidden text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg id="icon-moon" class="w-3.5 h-3.5 sm:w-4 sm:h-4 block dark:hidden text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
@@ -152,26 +159,27 @@
         <button
           type="button"
           onclick="openMyCoursesModal()"
-          class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#FF6B00] dark:hover:bg-[#FF6B00] dark:hover:text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 shadow-sm"
+          class="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#FF6B00] dark:hover:bg-[#FF6B00] dark:hover:text-white text-[11px] sm:text-sm font-semibold transition flex items-center gap-1.5 shadow-sm shrink-0 whitespace-nowrap"
         >
-          <svg class="w-4 h-4 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 hidden sm:inline shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
             <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
           </svg>
-          <span>Mis Cursos</span>
+          <span class="whitespace-nowrap">Mis Cursos</span>
         </button>
 
         <button
           type="button"
           onclick="openAdminLoginModal()"
           title="Panel de Administrador"
-          class="p-2 rounded-full bg-[#F5F5F5] dark:bg-neutral-900 hover:bg-[#FF6B00]/15 hover:text-[#FF6B00] text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-neutral-700 transition flex items-center gap-1"
+          aria-label="Panel de Administrador"
+          class="p-1.5 sm:p-2 rounded-full bg-[#F5F5F5] dark:bg-neutral-900 hover:bg-[#FF6B00]/15 hover:text-[#FF6B00] text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-neutral-700 transition flex items-center gap-1 shrink-0 whitespace-nowrap"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-          <span class="hidden md:inline text-xs font-medium pr-0.5">Admin</span>
+          <span class="hidden md:inline text-xs font-medium pr-0.5 whitespace-nowrap">Admin</span>
         </button>
       </div>
     </div>
@@ -270,10 +278,25 @@
         </div>
 
         <!-- Barra de Filtros por Rubro -->
-        <div id="rubro-filters" class="flex items-center gap-2 overflow-x-auto pb-3 mb-8 no-scrollbar"></div>
+        <div id="rubro-filters" class="flex items-center gap-2 overflow-x-auto pb-3 mb-4 no-scrollbar"></div>
 
-        <!-- Contador de resultados -->
-        <div id="results-counter" class="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400 mb-5"></div>
+        <!-- Ordenamiento y Contador de Resultados -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div id="results-counter" class="text-xs sm:text-sm font-medium text-gray-500 dark:text-gray-400"></div>
+          <div class="flex items-center gap-2">
+            <label for="catalog-sort" class="text-xs font-semibold text-gray-500 dark:text-gray-400">Ordenar:</label>
+            <select
+              id="catalog-sort"
+              onchange="setSortOrder(this.value)"
+              class="px-3 py-1.5 rounded-xl bg-[#F5F5F5] dark:bg-[#181818] border border-gray-200 dark:border-neutral-700 text-xs sm:text-sm font-semibold text-[#111111] dark:text-white focus:outline-none focus:border-[#FF6B00]"
+            >
+              <option value="featured">Destacados (orden oficial)</option>
+              <option value="price-asc">Menor precio ($5 a $15)</option>
+              <option value="price-desc">Mayor precio ($15 a $5)</option>
+              <option value="title-asc">Alfabético (A - Z)</option>
+            </select>
+          </div>
+        </div>
 
         <!-- Grid de 16 Cursos -->
         <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-7"></div>
@@ -297,7 +320,7 @@
     <!-- VISTA LECTURA DE CURSO Y CAPÍTULOS -->
     <section id="course-reader-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
       <!-- Breadcrumb / Botón Volver -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6 no-print">
         <button
           type="button"
           onclick="navigateHome()"
@@ -318,7 +341,7 @@
       <!-- Layout Lector: Lista de 30 Capítulos (Izquierda) + Contenido Activo (Derecha) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         <!-- Sidebar de 30 Capítulos -->
-        <aside class="lg:col-span-4 bg-white dark:bg-[#171717] rounded-3xl p-4 sm:p-5 border border-gray-200 dark:border-neutral-800 shadow-card lg:sticky lg:top-24">
+        <aside class="lg:col-span-4 bg-white dark:bg-[#171717] rounded-3xl p-4 sm:p-5 border border-gray-200 dark:border-neutral-800 shadow-card lg:sticky lg:top-24 no-print">
           <div class="flex items-center justify-between mb-3 px-1">
             <h3 class="font-bold text-base text-[#111111] dark:text-white">Programa (30 Capítulos)</h3>
             <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#FF6B00]/10 text-[#FF6B00]">150 págs</span>
@@ -471,7 +494,7 @@
             <input
               id="unlock-keyword-input"
               type="text"
-              placeholder="Ej: CARP-7X9K2 o VENT-AB12"
+              placeholder="Ej: CARP-1-7X9K2 o VENT-1-AB12"
               onkeydown="if(event.key==='Enter') submitUnlockKeyword()"
               class="flex-1 px-4 py-2.5 rounded-xl bg-[#F5F5F5] dark:bg-neutral-900 border border-gray-300 dark:border-neutral-700 text-[#111111] dark:text-white uppercase font-semibold tracking-wider text-sm focus:outline-none focus:border-[#FF6B00]"
             />
@@ -494,7 +517,7 @@
   <!-- MODAL: CERTIFICADO DE FINALIZACIÓN -->
   <div id="certificate-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white dark:bg-[#181818] rounded-3xl max-w-xl w-full p-6 sm:p-8 border-2 border-[#FF6B00] shadow-2xl animate-fade-up">
-      <div class="flex justify-end mb-2">
+      <div class="flex justify-end mb-2 no-print">
         <button type="button" onclick="closeModal('certificate-modal')" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-neutral-800 text-gray-500">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
         </button>
@@ -520,7 +543,7 @@
           <span id="cert-date-label"></span>
         </div>
       </div>
-      <div class="mt-5 flex flex-wrap justify-center gap-3">
+      <div class="mt-5 flex flex-wrap justify-center gap-3 no-print">
         <button type="button" onclick="downloadCertificatePDF()" class="px-5 py-2.5 rounded-xl bg-[#FF6B00] hover:bg-[#E05A00] text-white text-sm font-bold transition">
           Descargar Certificado PDF
         </button>
@@ -541,6 +564,12 @@
         </button>
       </div>
       <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">Ingresá la contraseña del panel de control de EmprendePDF.</p>
+      <div class="mb-3 p-2.5 rounded-xl bg-[#F5F5F5] dark:bg-neutral-900 border border-gray-200 dark:border-neutral-800 flex items-center justify-between gap-2 text-xs">
+        <span class="text-gray-600 dark:text-gray-300">Clave por defecto: <strong class="font-mono text-[#FF6B00]">admin123</strong></span>
+        <button type="button" onclick="fillDefaultAdminPass()" class="px-2.5 py-1 rounded-lg bg-[#FF6B00]/15 hover:bg-[#FF6B00] text-[#FF6B00] hover:text-white font-bold transition">
+          Autocompletar
+        </button>
+      </div>
       <input
         id="admin-password-input"
         type="password"
@@ -1497,6 +1526,14 @@
       const isChapterOne = chapterNum === 1;
       const minWords = isChapterOne ? 2500 : 1200;
       const estimatedPages = isChapterOne ? 10 : 5;
+      const dailyFocus =
+        chapterNum <= 8
+          ? 'Fundamentos, herramientas y primeras prácticas controladas'
+          : chapterNum <= 15
+          ? 'Técnica aplicada, precisión y resolución de fallos reales'
+          : chapterNum <= 22
+          ? 'Costeo, precios, presentación, oferta y captación de clientes'
+          : 'Escalamiento, rutina diaria, fidelización y consolidación del oficio';
 
       const baseSections = isChapterOne
         ? [
@@ -1545,7 +1582,8 @@
             {
               heading: '7. Tarea para hoy, resumen y checklist',
               paragraphs: [
-                `Tu tarea para hoy es completar este Capítulo 1 completo, marcarlo como realizado, descargar o guardar tu copia y ejecutar el primer paso práctico del día. Recordá que cada jornada suma cuando avanzás con intención clara y sin postergaciones.`
+                `Tu tarea para hoy es completar este Capítulo 1 completo, marcarlo como realizado, descargar o guardar tu copia y ejecutar el primer paso práctico del día. Recordá que cada jornada suma cuando avanzás con intención clara y sin postergaciones.`,
+                `Resumen del Capítulo 1: en ${course.title} (${course.rubro}), el éxito depende de avanzar con método diario, conocer tus herramientas y materiales, calcular bien tus números y evitar errores evitables desde el primer día. Etapa de enfoque: ${dailyFocus}.`
               ]
             }
           ]
@@ -1554,7 +1592,7 @@
               heading: `Introducción al ${title}`,
               paragraphs: [
                 `${WORD_BANKS.openers[(chapterNum + course.title.length) % WORD_BANKS.openers.length]} En este capítulo número ${chapterNum} del curso de ${course.title}, profundizamos en "${title}" para que apliques este conocimiento con seguridad y criterio práctico.`,
-                `Cada capítulo de este programa equivale a 5 páginas de contenido aplicado (150 páginas en los 30 capítulos), pensado para que leas, entiendas el porqué de cada decisión y lo lleves a la práctica de inmediato dentro del rubro ${course.rubro}.`
+                `Cada capítulo de este programa equivale a 5 páginas de contenido aplicado (150 páginas en los 30 capítulos), pensado para que leas, entiendas el porqué de cada decisión y lo lleves a la práctica de inmediato dentro del rubro ${course.rubro}. Eje del día: ${dailyFocus}.`
               ]
             },
             {
@@ -1582,7 +1620,8 @@
               heading: 'Errores que hay que evitar, tarea práctica, resumen y checklist',
               paragraphs: [
                 `Error a evitar: ${WORD_BANKS.pitfalls[chapterNum % WORD_BANKS.pitfalls.length]} Evitar este tropiezo te ahorra tiempo, dinero y desgaste innecesario.`,
-                `Tarea práctica del día: realizá un ejercicio concreto aplicando "${title}" en ${course.title}, anotá tus observaciones y completá el checklist antes de pasar al siguiente capítulo.`
+                `Tarea práctica del día: realizá un ejercicio concreto aplicando "${title}" en ${course.title}, anotá tus observaciones y completá el checklist antes de pasar al siguiente capítulo.`,
+                `Resumen del capítulo: dominar "${title}" en ${course.title} consolida tu estándar de trabajo (${dailyFocus}) y te acerca a resultados consistentes y vendibles.`
               ]
             }
           ];
@@ -1616,6 +1655,7 @@
       return {
         theme: 'light',
         activeRubro: 'Todos',
+        sortOrder: 'featured',
         searchQuery: '',
         activeCourseId: null,
         activeChapterNum: 1,
@@ -1633,6 +1673,8 @@
         unlockedWeeks: {},
         // completedChapters[courseId] = [1, 2, ...]
         completedChapters: {},
+        // chapterNotes["courseId:chapterNum"] = "nota del alumno"
+        chapterNotes: {},
         // Palabras clave generadas desde el panel admin
         generatedKeys: [
           {
@@ -1643,7 +1685,7 @@
             userName: 'Martina Gómez',
             whatsapp: '+54 9 2983 411220',
             week: 1,
-            code: 'VENT-AB12',
+            code: 'VENT-1-AB12X',
             status: 'Activa'
           },
           {
@@ -1654,7 +1696,7 @@
             userName: 'Lucas Ferreyra',
             whatsapp: '+54 9 2983 552109',
             week: 1,
-            code: 'CARP-7X9K2',
+            code: 'CARP-1-7X9K2',
             status: 'Activa'
           },
           {
@@ -1665,7 +1707,7 @@
             userName: 'Camila Sosa',
             whatsapp: '+54 9 2983 619044',
             week: 2,
-            code: 'RESP-4M8P1',
+            code: 'RESP-2-4M8P1',
             status: 'Usada'
           }
         ],
@@ -1685,8 +1727,8 @@
           { id: 's-6', date: '2026-12-10', user: 'Nicolás Paz', courseTitle: 'Fotografía y Video Profesional con tu Móvil', week: 'Semana 1', amount: 10, method: 'Transferencia' }
         ],
         coupons: [
-          { id: 'cp-1', code: 'EMPRENDE10', discount: 10, expires: '2026-12-31' },
-          { id: 'cp-2', code: 'OFICIO20', discount: 20, expires: '2027-01-31' }
+          { id: 'cp-1', code: 'EMPRENDE10', discount: 10, expires: '2026-12-31', active: true },
+          { id: 'cp-2', code: 'OFICIO20', discount: 20, expires: '2027-01-31', active: true }
         ],
         studentName: 'Alumno EmprendePDF',
         pendingUnlockContext: null,
@@ -1705,6 +1747,7 @@
         return {
           ...def,
           ...parsed,
+          chapterNotes: { ...def.chapterNotes, ...(parsed.chapterNotes || {}) },
           settings: { ...def.settings, ...(parsed.settings || {}) },
           courses: Array.isArray(parsed.courses) && parsed.courses.length ? parsed.courses : def.courses
         };
@@ -1869,6 +1912,12 @@
       renderCoursesGrid();
     }
 
+    function setSortOrder(order) {
+      appState.sortOrder = order || 'featured';
+      saveState();
+      renderCoursesGrid();
+    }
+
     function syncSearchInputs(value) {
       appState.searchQuery = value;
       saveState();
@@ -1890,7 +1939,6 @@
         }
       }
 
-      // Si el usuario busca desde el header estando en el lector, volver al catálogo
       const readerSection = document.getElementById('course-reader-view');
       if (readerSection && !readerSection.classList.contains('hidden') && value.trim().length > 0) {
         showCatalogView(false);
@@ -1901,15 +1949,18 @@
 
     function clearAllFilters() {
       appState.activeRubro = 'Todos';
+      appState.sortOrder = 'featured';
       appState.searchQuery = '';
       saveState();
 
       const headerInput = document.getElementById('header-search');
       const catalogInput = document.getElementById('catalog-search');
+      const sortSelect = document.getElementById('catalog-sort');
       const clearBtn = document.getElementById('clear-search-btn');
 
       if (headerInput) headerInput.value = '';
       if (catalogInput) catalogInput.value = '';
+      if (sortSelect) sortSelect.value = 'featured';
       if (clearBtn) {
         clearBtn.classList.add('hidden');
         clearBtn.classList.remove('flex');
@@ -1936,6 +1987,15 @@
           String(course.price).includes(query);
         return matchesRubro && matchesQuery;
       });
+
+      const sortOrder = appState.sortOrder || 'featured';
+      if (sortOrder === 'price-asc') {
+        filtered.sort((a, b) => Number(a.price) - Number(b.price));
+      } else if (sortOrder === 'price-desc') {
+        filtered.sort((a, b) => Number(b.price) - Number(a.price));
+      } else if (sortOrder === 'title-asc') {
+        filtered.sort((a, b) => a.title.localeCompare(b.title, 'es'));
+      }
 
       if (counter) {
         counter.textContent = `Mostrando ${filtered.length} de ${appState.courses.length} cursos disponibles`;
@@ -2087,7 +2147,6 @@
       appState.activeChapterNum = chapterNum;
       saveState();
 
-      // Actualizar hash de navegación directa
       const targetHash = `#curso-${course.slug}`;
       if (window.location.hash !== targetHash) {
         history.replaceState(null, '', targetHash);
@@ -2165,15 +2224,27 @@
     }
 
     /* =========================================================================
-       9. LECTOR DE 30 CAPÍTULOS, PROGRESO, DESCARGA PDF Y CERTIFICADO
+       9. LECTOR DE 30 CAPÍTULOS, NOTAS, PROGRESO, DESCARGA PDF Y CERTIFICADO
     ========================================================================= */
+    function getChapterNoteKey(courseId, chapterNum) {
+      return `${courseId}:${chapterNum}`;
+    }
+
+    function saveChapterNote(courseId, chapterNum) {
+      const textarea = document.getElementById('chapter-study-note');
+      if (!textarea) return;
+      const key = getChapterNoteKey(courseId, chapterNum);
+      appState.chapterNotes[key] = textarea.value;
+      saveState();
+      showToast('Nota del capítulo guardada');
+    }
+
     function renderCourseReader(course, selectedChapterNum = 1) {
       const completed = getCompletedList(course.id);
       const completedCount = completed.length;
       const pct = Math.round((completedCount / 30) * 100);
       const weeklyPrice = appState.settings.weeklyPrice || 5;
 
-      // Barra de compartir arriba a la derecha
       const shareBar = document.getElementById('reader-share-bar');
       if (shareBar) {
         const displayLink = getCourseShareLink(course);
@@ -2192,7 +2263,6 @@
         `;
       }
 
-      // Cabecera del curso con barra de progreso
       const headerBox = document.getElementById('reader-course-header');
       if (headerBox) {
         headerBox.innerHTML = `
@@ -2235,7 +2305,6 @@
         `;
       }
 
-      // Sidebar de 30 capítulos
       const sidebarList = document.getElementById('chapters-sidebar-list');
       if (sidebarList) {
         let html = '';
@@ -2275,7 +2344,6 @@
         sidebarList.innerHTML = html;
       }
 
-      // Renderizar capítulo seleccionado
       const chData = getChapterData(course, selectedChapterNum);
       const unlocked = isChapterUnlocked(course.id, selectedChapterNum);
       const panel = document.getElementById('chapter-content-panel');
@@ -2307,6 +2375,8 @@
         .map(s => `${s.heading} ${s.paragraphs.join(' ')}`)
         .join(' ') + ' ' + chData.checklist.join(' ');
       const wordCount = countWords(fullTextForCount);
+      const readingMinutes = Math.max(5, Math.ceil(wordCount / 200));
+      const existingNote = appState.chapterNotes[getChapterNoteKey(course.id, selectedChapterNum)] || '';
 
       panel.innerHTML = `
         <div class="animate-fade-up">
@@ -2318,7 +2388,7 @@
                   ${selectedChapterNum === 1 ? 'MUESTRA GRATIS' : `SEMANA ${chData.week}`}
                 </span>
                 <span class="text-xs text-gray-500 dark:text-gray-400 font-medium">
-                  Equivalente a ${chData.estimatedPages} páginas • ${wordCount.toLocaleString('es-AR')} palabras
+                  Equivalente a ${chData.estimatedPages} páginas • ${wordCount.toLocaleString('es-AR')} palabras • ~${readingMinutes} min lectura
                 </span>
               </div>
               <h2 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#111111] dark:text-white leading-tight">
@@ -2329,7 +2399,7 @@
             <button
               type="button"
               onclick="downloadChapterPDF('${escapeHTML(course.id)}', ${selectedChapterNum})"
-              class="px-4 py-2.5 rounded-xl bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#FF6B00] dark:hover:bg-[#FF6B00] dark:hover:text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shrink-0 transition shadow-sm"
+              class="px-4 py-2.5 rounded-xl bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#FF6B00] dark:hover:bg-[#FF6B00] dark:hover:text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shrink-0 transition shadow-sm no-print"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -2371,10 +2441,32 @@
                   .join('')}
               </ul>
             </div>
+
+            <!-- Bitácora / Notas Personales del Capítulo -->
+            <div class="bg-[#F5F5F5] dark:bg-neutral-900 rounded-2xl p-5 border border-gray-200 dark:border-neutral-800 no-print">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <label for="chapter-study-note" class="font-bold text-sm sm:text-base text-[#111111] dark:text-white">
+                  Mis notas prácticas del Capítulo ${selectedChapterNum}
+                </label>
+                <button
+                  type="button"
+                  onclick="saveChapterNote('${escapeHTML(course.id)}', ${selectedChapterNum})"
+                  class="px-3.5 py-1.5 rounded-xl bg-[#FF6B00] hover:bg-[#E05A00] text-white text-xs font-bold transition"
+                >
+                  Guardar nota
+                </button>
+              </div>
+              <textarea
+                id="chapter-study-note"
+                rows="3"
+                placeholder="Anotá costos, medidas, ideas de venta o aprendizajes de este capítulo..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#181818] border border-gray-300 dark:border-neutral-700 text-xs sm:text-sm text-[#111111] dark:text-white focus:outline-none focus:border-[#FF6B00]"
+              >${escapeHTML(existingNote)}</textarea>
+            </div>
           </div>
 
           <!-- Acciones Inferiores: Marcar como Completado y Navegación -->
-          <div class="mt-8 pt-6 border-t border-gray-200 dark:border-neutral-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="mt-8 pt-6 border-t border-gray-200 dark:border-neutral-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 no-print">
             <button
               type="button"
               onclick="toggleChapterCompleted('${escapeHTML(course.id)}', ${selectedChapterNum})"
@@ -2530,7 +2622,6 @@
         console.error('Error generando PDF con jsPDF:', err);
       }
 
-      // Fallback de descarga de texto estructurado si jsPDF no estuviera disponible
       const plainText = [
         `EmprendePDF - ${course.title}`,
         chData.title,
@@ -2582,7 +2673,6 @@
       const errEl = document.getElementById('unlock-error-msg');
       const entered = (inputEl?.value || '').trim().toUpperCase();
 
-      // Verifica claves generadas en el panel admin o palabras clave válidas de desbloqueo
       const matchedGenerated = appState.generatedKeys.find(
         k => k.code.toUpperCase() === entered && k.status !== 'Vencida'
       );
@@ -2597,17 +2687,24 @@
         currentWeeks.add(ctx.weekNum);
         appState.unlockedWeeks[ctx.courseId] = Array.from(currentWeeks).sort((a, b) => a - b);
 
-        // Registrar usuario activo si no existe
         const course = appState.courses.find(c => c.id === ctx.courseId);
         if (course && matchedGenerated) {
-          appState.users.unshift({
-            id: `u-${Date.now()}`,
-            name: matchedGenerated.userName || 'Alumno',
-            whatsapp: matchedGenerated.whatsapp || '+54 9 2983 389710',
-            courseTitle: course.title,
-            week: ctx.weekNum,
-            status: 'Activo'
-          });
+          const existingUser = appState.users.find(
+            u => u.name.toLowerCase() === (matchedGenerated.userName || '').toLowerCase() && u.courseTitle === course.title
+          );
+          if (existingUser) {
+            existingUser.week = Math.max(Number(existingUser.week || 1), ctx.weekNum);
+            existingUser.status = 'Activo';
+          } else {
+            appState.users.unshift({
+              id: `u-${Date.now()}`,
+              name: matchedGenerated.userName || 'Alumno',
+              whatsapp: matchedGenerated.whatsapp || '+54 9 2983 389710',
+              courseTitle: course.title,
+              week: ctx.weekNum,
+              status: 'Activo'
+            });
+          }
         }
 
         saveState();
@@ -2757,6 +2854,16 @@
       document.getElementById('admin-password-input').value = '';
       document.getElementById('admin-login-error').classList.add('hidden');
       document.getElementById('admin-login-modal')?.classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-password-input')?.focus(), 60);
+    }
+
+    function fillDefaultAdminPass() {
+      const input = document.getElementById('admin-password-input');
+      const err = document.getElementById('admin-login-error');
+      if (input) {
+        input.value = appState.settings.adminPassword || 'admin123';
+      }
+      if (err) err.classList.add('hidden');
     }
 
     function verifyAdminLogin() {
@@ -2841,6 +2948,12 @@
             <h2 class="text-xl sm:text-2xl font-extrabold text-[#111111] dark:text-white">Dashboard General</h2>
             <p class="text-xs sm:text-sm text-gray-500 dark:text-gray-400">Resumen de rendimiento, claves y ventas recientes.</p>
           </div>
+
+          ${appState.settings.maintenanceMode ? `
+            <div class="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300 text-xs sm:text-sm font-semibold">
+              ⚠️ El <strong>Modo mantenimiento</strong> está activado en Configuración.
+            </div>
+          ` : ''}
 
           <!-- 4 Tarjetas de Métricas -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -3102,7 +3215,18 @@
                       <td class="py-3 px-4">${escapeHTML(u.courseTitle)}</td>
                       <td class="py-3 px-4">Semana ${escapeHTML(String(u.week))}</td>
                       <td class="py-3 px-4">
-                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold">${escapeHTML(u.status)}</span>
+                        <button
+                          type="button"
+                          onclick="toggleUserStatus('${escapeHTML(u.id)}')"
+                          title="Cambiar estado"
+                          class="px-2.5 py-1 rounded-full text-xs font-bold transition ${
+                            u.status === 'Activo'
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25'
+                              : 'bg-amber-500/15 text-amber-700 dark:text-amber-400 hover:bg-amber-500/25'
+                          }"
+                        >
+                          ${escapeHTML(u.status)}
+                        </button>
                       </td>
                     </tr>
                   `
@@ -3113,6 +3237,15 @@
           </div>
         </div>
       `;
+    }
+
+    function toggleUserStatus(userId) {
+      const user = appState.users.find(u => u.id === userId);
+      if (!user) return;
+      user.status = user.status === 'Activo' ? 'Pausado' : 'Activo';
+      saveState();
+      showToast(`Estado de ${user.name}: ${user.status}`);
+      switchAdminTab('usuarios');
     }
 
     function renderAdminSales(area) {
@@ -3220,7 +3353,7 @@
                 <div class="text-xs font-bold uppercase tracking-wider text-gray-500">Última clave generada</div>
                 <div class="my-4 p-4 rounded-2xl bg-[#111111] text-center">
                   <span class="text-2xl sm:text-3xl font-extrabold tracking-widest text-[#FF6B00]">
-                    ${latestKey ? escapeHTML(latestKey.code) : 'CARP-7X9K2'}
+                    ${latestKey ? escapeHTML(latestKey.code) : 'CARP-1-7X9K2'}
                   </span>
                 </div>
                 ${latestKey ? `
@@ -3307,7 +3440,7 @@
       for (let i = 0; i < 5; i++) {
         suffix += chars.charAt(Math.floor(Math.random() * chars.length));
       }
-      const code = `${prefix}-${suffix}`;
+      const code = `${prefix}-${week}-${suffix}`;
       const today = new Date().toISOString().slice(0, 10);
 
       appState.generatedKeys.unshift({
@@ -3332,8 +3465,26 @@
         method: 'Mercado Pago'
       });
 
+      const existingUser = appState.users.find(
+        u => u.name.toLowerCase() === userName.toLowerCase() && u.courseTitle === course.title
+      );
+      if (existingUser) {
+        existingUser.week = Math.max(Number(existingUser.week || 1), week);
+        existingUser.whatsapp = whatsapp || existingUser.whatsapp;
+        existingUser.status = 'Activo';
+      } else {
+        appState.users.unshift({
+          id: `u-${Date.now()}`,
+          name: userName,
+          whatsapp,
+          courseTitle: course.title,
+          week,
+          status: 'Activo'
+        });
+      }
+
       saveState();
-      showToast(`Clave generada: ${code}`);
+      showToast(`Clave generada para ${course.title} (Sem. ${week}): ${code}`);
       switchAdminTab('claves');
     }
 
@@ -3391,7 +3542,18 @@
                       <td class="py-3 px-4 font-mono font-bold text-[#FF6B00]">${escapeHTML(cp.code)}</td>
                       <td class="py-3 px-4 font-bold">${escapeHTML(String(cp.discount))}% OFF</td>
                       <td class="py-3 px-4">${escapeHTML(cp.expires)}</td>
-                      <td class="py-3 px-4 text-right">
+                      <td class="py-3 px-4 text-right space-x-1.5">
+                        <button
+                          type="button"
+                          onclick="toggleCouponStatus('${escapeHTML(cp.id)}')"
+                          class="px-2.5 py-1 rounded-lg text-xs font-semibold ${
+                            cp.active !== false
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                              : 'bg-gray-200 dark:bg-neutral-800 text-gray-500'
+                          }"
+                        >
+                          ${cp.active !== false ? 'Activo' : 'Inactivo'}
+                        </button>
                         <button type="button" onclick="deleteCoupon('${escapeHTML(cp.id)}')" class="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-600 text-xs font-semibold">
                           Eliminar
                         </button>
@@ -3409,12 +3571,29 @@
 
     function handleCreateCoupon(event) {
       event.preventDefault();
-      const code = document.getElementById('coupon-code').value.trim().toUpperCase();
+      const code = (document.getElementById('coupon-code').value || '').trim().toUpperCase();
       const discount = Number(document.getElementById('coupon-discount').value);
       const expires = document.getElementById('coupon-expires').value;
-      appState.coupons.unshift({ id: `cp-${Date.now()}`, code, discount, expires });
+      if (!code || !discount || !expires) return;
+
+      appState.coupons.unshift({
+        id: `cp-${Date.now()}`,
+        code,
+        discount,
+        expires,
+        active: true
+      });
       saveState();
-      showToast(`Cupón ${code} creado`);
+      showToast(`Cupón ${code} creado (${discount}% OFF)`);
+      switchAdminTab('cupones');
+    }
+
+    function toggleCouponStatus(couponId) {
+      const cp = appState.coupons.find(item => item.id === couponId);
+      if (!cp) return;
+      cp.active = cp.active === false ? true : false;
+      saveState();
+      showToast(`Cupón ${cp.code}: ${cp.active ? 'Activo' : 'Inactivo'}`);
       switchAdminTab('cupones');
     }
 
@@ -3492,9 +3671,13 @@
 
       const headerInput = document.getElementById('header-search');
       const catalogInput = document.getElementById('catalog-search');
+      const sortSelect = document.getElementById('catalog-sort');
       if (appState.searchQuery) {
         if (headerInput) headerInput.value = appState.searchQuery;
         if (catalogInput) catalogInput.value = appState.searchQuery;
+      }
+      if (sortSelect && appState.sortOrder) {
+        sortSelect.value = appState.sortOrder;
       }
 
       renderRubroFilters();
